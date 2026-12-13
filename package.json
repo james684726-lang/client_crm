@@ -1,0 +1,10 @@
+{
+  "name": "client-crm",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Client desk: agency CRM for Google Business Profile and website clients",
+  "scripts": {
+    "build": "node scripts/write-config.mjs"
+  },
+  "engines": { "node": ">=18" }
+}

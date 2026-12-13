@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Client CRM (Copy)</title>
+<meta name="claude:search" content="A shared client desk for a small agency selling Google Business Profile work and websites. A view-only dashboard shows today's tasks, verified clients in four steps (initial report, final report, client call and meeting, meeting done), unverified clients with flyer and meeting steps, websites and team daily performance. A separate Manage area and form-only links hold every form, with edit and delete. Clean white CRM-style screen.">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#eef1f4);--mute:light-dark(#5b6670,#9aa5af);--line:light-dark(#e3e7eb,#283039);--soft:light-dark(#f4f6f8,#171d23);--y:#ffd84a;--acc:light-dark(#101418,#ffd84a);--acc-ink:light-dark(#fff,#101418);--red:light-dark(#b42318,#ff8a7a);--link:light-dark(#1d4ed8,#93c5fd);--ok:light-dark(#dcfce7,#12351f);--ok-ink:light-dark(#14532d,#86efac)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:0 14px;min-height:40px;font-weight:700;font-size:14px}
+input,select,textarea{font-size:16px;font-weight:500;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 12px;min-height:42px;width:100%}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,.card:focus-visible,summary:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+a{color:var(--link)}
+.wrap{max-width:1280px;margin:0 auto;padding:0 16px}
+.pri{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:0 14px;min-height:40px;font-weight:700;font-size:14px;color:var(--ink);background:var(--bg);white-space:nowrap}
+.btn.pri{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.b{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap;flex:none}
+.zc{display:inline-flex;align-items:center;min-height:34px;padding:0 12px;border-radius:99px;background:light-dark(#dbeafe,#14284a);color:light-dark(#1e40af,#93c5fd);font-weight:800;font-size:13px;text-decoration:none;white-space:nowrap}
+.zc.mail{background:light-dark(#fce7f3,#3a1229);color:light-dark(#9d174d,#f9a8d4)}
+.zc::before{content:"";width:8px;height:8px;border-radius:99px;background:currentColor;margin-right:6px}
+.cp{min-height:34px;font-size:13px;padding:0 12px;border-radius:99px}
+.site{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}.site span{flex:1 1 100%;font-size:13px;color:var(--link);overflow-wrap:anywhere}
+.mu{color:var(--mute)}.sm{font-size:13px}.late{color:var(--red);font-weight:700}
+.hint{color:var(--mute);font-size:13px;margin:6px 0 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head><body>
+
+<style>
+header{border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5}
+.top{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding-top:12px;padding-bottom:4px}
+h1{font-size:clamp(22px,3vw,30px);line-height:1.1;margin:0;font-weight:800;letter-spacing:-.02em}
+.sub{margin:2px 0 0;color:var(--mute);font-size:13px}
+#hacts{display:flex;gap:8px;flex-wrap:wrap}
+.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs a{flex:none;padding:10px 12px;font-weight:700;font-size:14px;color:var(--mute);text-decoration:none;border-bottom:3px solid transparent;white-space:nowrap}
+.tabs a.on{color:var(--ink);border-color:var(--ink)}
+.tabs a span{margin-left:6px;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--line);color:var(--ink)}
+.tabs a span:empty{display:none}
+.tabs a[data-t=today] span{background:var(--y);color:#101418}
+#note{margin:10px auto 0;padding:8px 12px;border-radius:10px;background:var(--soft);font-size:13px}
+#note:empty{display:none}
+</style>
+<header>
+  <div class="wrap top"><div><h1 id="h1">Client desk</h1><p class="sub" id="sub"></p></div><div id="hacts"></div></div>
+  <nav class="wrap tabs" id="tabs" aria-label="Sections"></nav>
+</header>
+<div class="wrap"><div id="note">Loading clients…</div></div>
+
+<style>
+main{padding:16px 0 64px}
+.h3{font-size:16px;margin:20px 0 8px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.bar input[type=search]{flex:1 1 220px;width:auto}
+.bar select{flex:0 1 200px;width:auto}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
+.chips button{flex:none;border-radius:99px;min-height:36px;font-size:13px;padding:0 12px;white-space:nowrap}
+.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips em{font-style:normal;margin-left:6px;font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;background:var(--bg);display:flex;flex-direction:column;gap:8px}
+.card:hover{border-color:var(--mute)}
+.ch{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.ch b{font-size:15px;line-height:1.3;overflow-wrap:anywhere}
+.nx{font-size:14px;margin:0;overflow-wrap:anywhere}
+.meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mute);align-items:center}
+.vst{display:flex;align-items:center}
+.vst i,.sn{width:26px;height:26px;border-radius:99px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;font-style:normal;border:1px solid var(--line);color:var(--mute);flex:none;background:var(--bg)}
+.vst .ln{flex:1;height:2px;background:var(--line);min-width:6px}
+.vst .ok,.sn.ok{background:var(--ok);color:var(--ok-ink);border-color:transparent}
+.vst .cur,.sn.cur{background:var(--y);color:#101418;border-color:var(--y)}
+.prog{height:8px;background:var(--line);border-radius:99px}
+.prog i{display:block;height:100%;background:light-dark(#16a34a,#86efac);border-radius:99px}
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:16px}
+.hero div{background:var(--soft);border-radius:12px;padding:10px 14px}
+.hero b{display:block;font-size:22px;line-height:1.1}
+.hero span{font-size:12px;color:var(--mute)}
+.hero .y{background:var(--y);color:#101418}.hero .y span{color:#3a3a2a}
+.groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px;align-items:start}
+.grp{border:1px solid var(--line);border-radius:14px;padding:4px 14px 8px}
+.grp.hot{box-shadow:inset 4px 0 0 var(--y)}
+.grp h3{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px;margin:10px 0 2px}
+.grp h3 span{font-size:12px;padding:1px 9px;border-radius:99px;background:var(--soft);flex:none}
+.grp .why{margin:0 0 4px;font-size:12px;color:var(--mute)}
+.it{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:8px 0;min-height:0;background:none;font-weight:400}
+.it b{display:block;font-size:14px;overflow-wrap:anywhere}.it small{display:block;color:var(--mute);font-size:12px;overflow-wrap:anywhere}
+.more{width:100%;margin-top:4px;min-height:34px;font-size:13px}
+.empty{padding:28px 0;text-align:center;color:var(--mute)}
+.dtop{background:var(--y);color:#101418;border-radius:14px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px}
+.dtop b{font-size:18px;margin-right:4px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{color:var(--mute);font-weight:700}
+tr:last-child td{border-bottom:0}.tot td{font-weight:800}
+.pb{height:5px;background:var(--line);border-radius:99px;margin-top:3px;min-width:50px}.pb i{display:block;height:100%;background:var(--ink);border-radius:99px}
+.du p{margin:0;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.blk{color:var(--red)}
+.s-new{background:light-dark(#e2e8f0,#2a333d);color:light-dark(#334155,#cbd5e1)}
+.s-no{background:light-dark(#fee2e2,#3d1616);color:light-dark(#991b1b,#fca5a5)}
+.s-cb{background:light-dark(#ffedd5,#3b260f);color:light-dark(#9a3412,#fdba74)}
+.s-fu{background:light-dark(#dbeafe,#14284a);color:light-dark(#1e40af,#93c5fd)}
+.s-in{background:light-dark(#ccfbf1,#0f3330);color:light-dark(#115e59,#5eead4)}
+.s-rs{background:light-dark(#101418,#eef1f4);color:light-dark(#fff,#101418)}
+.s-ni{background:light-dark(#f1f5f9,#1f262d);color:light-dark(#64748b,#94a3b8)}
+.s-wr{background:light-dark(#fce7f3,#3a1229);color:light-dark(#9d174d,#f9a8d4)}
+.v{background:var(--ok);color:var(--ok-ink)}
+.u{background:light-dark(#fef3c7,#3a2e0c);color:light-dark(#7c4a03,#fcd34d)}
+</style>
+<main class="wrap" id="main"></main>
+
+<style>
+#ov{position:fixed;inset:0;background:rgb(10 14 18/.35);z-index:8}
+#drawer{position:fixed;inset:0 0 0 auto;width:min(480px,100%);background:var(--bg);border-left:1px solid var(--line);overflow-y:auto;padding:16px 16px 60px;z-index:9;transform:translateX(105%);transition:transform .2s;visibility:hidden}
+#drawer.open{transform:none;visibility:visible}
+.dh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.dh h2{font-size:20px;margin:0 0 6px;line-height:1.25;overflow-wrap:anywhere}
+.x{min-width:40px;padding:0;font-size:20px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sec{border-top:1px solid var(--line);margin-top:14px;padding-top:2px}
+.sec h4{font-size:14px;margin:10px 0 6px}
+.kv{display:grid;grid-template-columns:105px minmax(0,1fr);gap:6px 10px;font-size:14px;margin:0}
+.kv dt{color:var(--mute)}.kv dd{margin:0;overflow-wrap:anywhere}
+.sl{list-style:none;padding:0;margin:0}
+.sl li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.sl li:first-child{border-top:0}
+.sl li>div{flex:1}.sl b{display:block}
+.sl small{display:block;color:var(--mute);font-size:13px;overflow-wrap:anywhere}
+.sl li.cur{background:light-dark(#fffbe6,#2a2510);border-radius:10px;padding:8px;border-top-color:transparent}
+.txt{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;margin:2px 0 8px}
+.nb{font-size:12px;color:var(--mute);font-weight:700;display:block}
+.hist{list-style:none;padding:0;margin:0}
+.hist li{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;border-left:3px solid var(--line);padding:2px 0 10px 12px;font-size:14px}
+.hist li>div{flex:1;overflow-wrap:anywhere}
+.hist li.p{border-color:light-dark(#0f766e,#5eead4)}.hist li.n{border-color:light-dark(#dc2626,#fca5a5)}.hist li.r{border-color:light-dark(#1d4ed8,#93c5fd)}.hist li.w{border-color:light-dark(#9333ea,#d8b4fe)}
+.hist time{display:block;font-size:12px;color:var(--mute)}
+.hist p{margin:2px 0 0;white-space:pre-wrap}
+.hist button{min-height:32px;font-size:12px;padding:0 10px;flex:none}
+</style>
+<div id="ov" hidden></div>
+<aside id="drawer" aria-label="Client details"></aside>
+
+<style>
+.mg{display:grid;grid-template-columns:290px minmax(0,1fr);gap:16px;align-items:start}
+.ml{border:1px solid var(--line);border-radius:14px;padding:10px;position:sticky;top:118px;max-height:calc(100dvh - 134px);display:flex;flex-direction:column;gap:8px}
+.ml .bar{margin:0}.ml .bar input{flex-basis:140px}
+#mlist{overflow-y:auto}
+.mi{display:block;width:100%;text-align:left;border:0;border-radius:10px;padding:8px 10px;min-height:0;font-weight:400;background:none}
+.mi:hover{background:var(--soft)}
+.mi.on{background:var(--soft);box-shadow:inset 3px 0 0 var(--ink)}
+.mi b{display:block;font-size:14px;overflow-wrap:anywhere}.mi small{color:var(--mute);font-size:12px}
+.eh{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:4px}
+.eh>div{flex:1 1 200px}.eh h2{font-size:20px;margin:0;line-height:1.25;overflow-wrap:anywhere}
+.back{display:none}
+.fx{border:1px solid var(--line);border-radius:14px;margin-top:10px;background:var(--bg)}
+.fx>summary{cursor:pointer;padding:12px 14px;font-weight:800;font-size:15px;list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.fx>summary::-webkit-details-marker{display:none}
+.fx>summary::after{content:"+";font-size:20px;color:var(--mute);flex:none}
+.fx[open]>summary::after{content:"\2013"}
+.fx>summary small{display:block;font-weight:500;color:var(--mute);font-size:12px}
+.fx.now{border-color:var(--y);box-shadow:inset 4px 0 0 var(--y)}
+.fb{padding:0 14px 14px}
+.card2{border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.mg2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:14px;align-items:start}
+form label{display:block;font-size:13px;font-weight:700;margin:10px 0 0}
+form label>input,form label>select,form label>textarea{margin-top:4px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:0 10px}
+.ck{display:flex!important;gap:8px;align-items:center;font-size:14px!important;margin:10px 0 0!important}
+.ck input{width:20px;height:20px;min-height:20px;flex:none;margin:0!important}
+.rg{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.rg label{margin:0;display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:14px;cursor:pointer}
+.rg input{width:16px;height:16px;min-height:16px;margin:0!important;accent-color:var(--ink)}
+.rg label:has(input:checked){background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fa{display:flex;gap:8px;justify-content:flex-end;align-items:center;margin-top:14px;flex-wrap:wrap}
+.fa .sp{flex:1}
+.danger{color:var(--red)}
+.rr{border-top:1px solid var(--line);padding-top:6px;margin-top:10px}.rr:first-child{border-top:0;margin-top:0}
+.cl{max-height:200px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:2px 12px;margin-top:6px}
+.cl .ck{font-weight:500!important}
+.sub2{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px}
+.sub2 ul{list-style:none;padding:0;margin:6px 0 0}
+.sub2 li{display:flex;gap:6px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:14px;flex-wrap:wrap}
+.sub2 li span{flex:1 1 160px;overflow-wrap:anywhere}
+.sub2 li.d span{text-decoration:line-through;color:var(--mute)}
+.sub2 li button{min-height:32px;font-size:12px;padding:0 10px}
+.lnk{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.lnk code{flex:1 1 220px;background:var(--soft);border-radius:8px;padding:8px 10px;font-size:13px;overflow-wrap:anywhere}
+.formpage{max-width:640px;margin:0 auto}
+.thanks{text-align:center;padding:30px 0}.thanks b{font-size:20px;display:block}
+.me,#mdform{scroll-margin-top:130px}
+@media(max-width:820px){header{position:static}.me,#mdform{scroll-margin-top:8px}.mg{grid-template-columns:minmax(0,1fr)}.ml{position:static;max-height:none}#mlist{max-height:none}.mg.sel .ml{display:none}.mg:not(.sel) .me{display:none}.back{display:inline-flex}}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:700;font-size:14px;z-index:20;opacity:0;pointer-events:none;transition:opacity .2s;max-width:calc(100% - 24px);text-align:center}
+#toast.on{opacity:1}
+</style>
+<style>
+#login{position:fixed;inset:0;background:var(--bg);z-index:30;display:grid;place-items:center;padding:16px}
+#login form{width:min(420px,100%)}#login h2{margin:0 0 4px;font-size:22px}
+</style>
+<div id="login" hidden><form id="lf" class="card2"><h2>Sign in to Client desk</h2><p class="hint">Use the email and password your admin set up for you.</p><label>Email<input name="email" type="email" required autocomplete="username"></label><label>Password<input name="password" type="password" required autocomplete="current-password"></label><p class="hint late" id="lerr" role="alert"></p><div class="fa"><button class="pri" id="lbtn">Sign in</button></div></form></div>
+<script src="config.js"></script>
+<input id="file" type="file" accept=".csv,text/csv" hidden>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>iso(new Date());
+const pd=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return iso(d)};
+const fmtD=s=>s?pd(s).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):'';
+const fmtT=ms=>ms?new Date(ms).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
+const dueTxt=s=>{if(!s)return '';const t=today();return s<t?`<span class="late">Overdue · ${esc(fmtD(s))}</span>`:s===t?'<span class="late">Today</span>':esc(fmtD(s))};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const okUrl=u=>/^https:\/\//i.test(u||'');
+const lnk=(u,t)=>okUrl(u)?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`:'';
+const yn=v=>v?'Yes':'No';
+
+const ST={new:['Not called yet','s-new'],noans:['No answer','s-no'],callback:['Call back later','s-cb'],follow:['Follow-up needed','s-fu'],interested:['Interested','s-in'],resolved:['Resolved','s-rs'],notint:['Not interested','s-ni'],wrong:['Wrong number','s-wr'],meeting:['Meeting booked','s-in']};
+const OUT=['meeting','interested','follow','callback','resolved','notint','wrong'];
+const VS={notstarted:['Not started','s-new'],video:['Pending video verification','s-cb'],waiting:['Tried, waiting','s-fu'],failed:['Failed, retry','s-no'],done:['Verified','v']};
+const PS={notstarted:['Not started','s-new'],progress:['In progress','s-fu'],review:['Waiting on client','s-cb'],delivered:['Delivered','s-in'],changes:['Changes requested','s-no'],done:['Completed','s-rs']};
+const ACCT={active:'Active',hold:'Hold',removed:'Access removed',duplicate:'Duplicate'};
+const VR={pending:['Result pending','s-cb'],verified:['Verified','v'],rejected:['Rejected','s-no']};
+const MS={scheduled:['Meeting booked','s-fu'],done:['Meeting done','s-in'],notpicked:['Client did not join','s-no'],declined:['Meeting declined','s-ni']};
+const USTEPS=[['flyerAssigned','Flyer team assigned'],['teamDelivered','Team delivered flyer'],['teamUploaded','Team uploaded flyer'],['flyerSent','Flyer sent to client'],['meetingDone','Client meeting done']];
+const VST=['Initial report','Final report','Client call and meeting','Meeting done'];
+const RN=[1,2,3,4,5,6];
+const DN=[['calls','Calls made'],['meetings','Meetings done'],['flyers','Flyers done'],['reports','Reports uploaded'],['verifs','Verifications done'],['upsells','Upsells closed'],['hours','Hours worked']];
+const TEAM_DEF=['Leo','Jay','Kevin','Raymond'];
+const CFG=window.CD_CONFIG||{},SBMODE=!!(CFG.supabaseUrl&&CFG.supabaseAnonKey);let sb=null;
+const APP_URL=SBMODE?location.origin+location.pathname:'https://claude.ai/artifact/JBXUWC2dHLCEG5v1XpCXiN';
+const COLS=['clients','calls','projects','changes','daily','settings','calevents'];
+const telNum=p=>{const s=String(p||'').trim();return (s.startsWith('+')?'+':'')+s.replace(/\D/g,'')};
+const zoomA=(num,name,label)=>num&&telNum(num).replace('+','').length>=6?`<a class="zc" href="zoomphonecall://${esc(telNum(num))}" target="_blank" rel="noopener" aria-label="${esc(label)}: ${esc(name)}">${esc(label)}</a>`:'';
+const zoomBtn=c=>zoomA(c.phone,c.name,c.phone2?'Call number 1':'Call on Zoom')+zoomA(c.phone2,c.name,'Call number 2');
+const siteRow=p=>okUrl(p.url)?`<div class="site"><span>${esc(p.url.replace(/^https:\/\//i,'').replace(/\/$/,''))}</span><a class="zc" href="${esc(p.url)}" target="_blank" rel="noopener">Open website</a><button class="cp" data-act="copy" data-v="${esc(p.url)}">Copy link</button></div>`:'';
+const TZS=['Asia/Karachi','America/New_York','America/Chicago','America/Denver','America/Phoenix','America/Los_Angeles','Europe/London','Asia/Dubai'];
+const myTz=()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){return ''}};
+function calUrl(c){if(c.meetStatus!=='scheduled'||!c.meetDate)return '';const cal=S.settings.get('calendar')||{},d=c.meetDate.replace(/-/g,'');let dates;
+  if(c.meetTime){const [h,m]=c.meetTime.split(':').map(Number),e=new Date(2000,0,1,h,m+30),ed=e.getDate()!==1?addDays(c.meetDate,1).replace(/-/g,''):d;dates=`${d}T${pad(h)}${pad(m)}00/${ed}T${pad(e.getHours())}${pad(e.getMinutes())}00`}
+  else dates=`${d}/${addDays(c.meetDate,1).replace(/-/g,'')}`;
+  const p=new URLSearchParams({action:'TEMPLATE',text:'Client meeting: '+(c.name||''),dates,details:[c.clientNo&&'Client no: #'+c.clientNo,c.phone&&'Phone: '+c.phone,c.phone2&&'Phone 2: '+c.phone2,c.zoomLink&&'Zoom: '+c.zoomLink,c.meetNext&&'Next step: '+c.meetNext,'Added from Client desk'].filter(Boolean).join('\n')});
+  if(cal.tz||myTz())p.set('ctz',cal.tz||myTz());if(cal.email)p.set('authuser',cal.email);return 'https://calendar.google.com/calendar/render?'+p.toString()}
+const calBtn=c=>{const u=calUrl(c);return u?`<a class="zc cal" href="${esc(u)}" target="_blank" rel="noopener">Add to Google Calendar</a>`:''};
+const bdg=(m,k,d)=>{const v=m[k]||m[d];return `<span class="b ${v[1]}">${esc(v[0])}</span>`};
+
+const S={clients:new Map(),calls:new Map(),projects:new Map(),changes:new Map(),daily:new Map(),settings:new Map(),calevents:new Map()};
+let db=null,mode='loading',route='',sel=null,drawerId=null,edUntil=0,vf='all',dRange='week',dMember='all',fcType='call',fcClient='',ddSel=new Set(),showAll={};
+
+/* ---------- derived ---------- */
+const isGmb=c=>c.gmb!==false;
+const vtype=c=>c.type==='verified'?'verified':'unverified';
+const active=c=>!c.acct||c.acct==='active';
+const team=()=>{const s=S.settings.get('team');return s&&Array.isArray(s.names)&&s.names.length?s.names.map(String):TEAM_DEF};
+const dkey=(d,m)=>'d_'+d+'_'+String(m).toLowerCase().replace(/[^a-z0-9]+/g,'-');
+const clients=()=>[...S.clients.values()];
+const byName=(a,b)=>(a.name||'').localeCompare(b.name||'');
+const projOf=cid=>[...S.projects.values()].filter(p=>p.clientId===cid);
+const openCh=pid=>[...S.changes.values()].filter(x=>x.projectId===pid&&!x.done);
+const vStage=c=>!c.initialShared?1:!c.finalArrived?2:!c.reportMeeting?3:4;
+const uDone=c=>USTEPS.filter(([k])=>c[k]).length;
+const cname=c=>(c.clientNo?'#'+c.clientNo+' ':'')+(c.name||'');
+const isVer=c=>isGmb(c)&&vtype(c)==='verified';
+const isUnv=c=>isGmb(c)&&vtype(c)!=='verified';
+function callInfo(c){const cs=[...S.calls.values()].filter(x=>x.clientId===c.id&&(x.kind||'call')==='call').sort((a,b)=>b.at-a.at),since=c.finalArrivedAt||0,r=cs.filter(x=>x.at>=since);return {n:r.length,np:r.filter(x=>!x.picked).length,last:cs[0]}}
+const lastCall=ci=>ci.last?`Last call ${fmtT(ci.last.at)}: ${ci.last.picked?(ST[ci.last.outcome]||ST.new)[0]:'Not picked'}`:'No calls yet';
+function nextAct(c){const a=[];if(c.nextFollow)a.push(['Call',c.nextFollow]);if(isUnv(c)&&c.nextVerify)a.push(['Verify',c.nextVerify]);if(isVer(c)&&!c.finalArrived&&c.finalExpected)a.push(['Final report',c.finalExpected]);if(c.meetStatus==='scheduled'&&c.meetDate)a.push(['Meeting',c.meetDate]);
+  if(isVer(c)){const R=c.reps||{},n=RN.find(n=>R[n]&&R[n].due&&!R[n].done);if(n)a.push(['Report '+n,R[n].due])}a.sort((x,y)=>x[1].localeCompare(y[1]));return a[0]||null}
+const stLabel=c=>!isGmb(c)?'Website client':isVer(c)?`Verified · step ${vStage(c)}: ${VST[vStage(c)-1]}`:`Unverified · ${uDone(c)} of 5 steps`;
+
+/* ---------- data ---------- */
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600)}
+function note(){$('#note').textContent=mode==='loading'?'Loading clients…':mode==='err'?'Could not reach the saved client list. Check your connection and reopen the page. Nothing has been changed.':mode==='login'?'Sign in to see your clients.':mode==='local'?'Saving is not available in this view, so changes last only until you close the page. Open it from Claude to save and share data.':''}
+async function put(col,id,data){if(db)return db.doc(col+'/'+id).set(data);S[col].set(id,{...data,id});render()}
+async function patch(col,id,data){if(db)return db.doc(col+'/'+id).update(data);S[col].set(id,{...S[col].get(id),...data,id});render()}
+async function del(col,id){if(db)return db.doc(col+'/'+id).delete();S[col].delete(id);render()}
+const ev=(cid,data)=>put('calls',uid(),{clientId:cid,at:Date.now(),...data});
+async function run(fn,msg){try{await fn();edUntil=Date.now()+2500;toast(msg);if(route.startsWith('form-'))thanks(msg);if(route==='manage')setTimeout(renderEditor,60);if(route==='manage-daily')setTimeout(()=>{buildDaily($('#mdform'),null);$('#mdt').textContent='Add a daily update'},60)}catch(e){console.error(e);toast('Could not save. Try again.')}}
+const edit=(c,u,evs,msg)=>run(async()=>{await patch('clients',c.id,u);for(const e of [].concat(evs||[]))await ev(c.id,e)},msg);
+
+/* ---------- routing & layout ---------- */
+const VIEWS=['today','verified','unverified','meetings','websites','daily'],MAN=['manage','manage-meet','manage-daily','manage-team'],FORMS=['form-daily','form-client'];
+function getRoute(){let h=location.hash.slice(1);if(h==='web')h='websites';if(h==='all')h='verified';return [...VIEWS,...MAN,...FORMS].includes(h)?h:'today'}
+function layout(){const r=route,isF=FORMS.includes(r),isM=MAN.includes(r);
+  $('#h1').textContent=isF?(r==='form-daily'?'Daily update':'Client update'):isM?'Manage':'Client desk';
+  $('#sub').textContent=isF?'Fill in the form and tap Save.':isM?'Add, change and delete here. The dashboard only shows.':'View only. To add or change anything, open Manage.';
+  $('#hacts').innerHTML=(isF?'':isM?'<a class="btn" href="#today">← Dashboard</a>':'<a class="btn pri" href="#manage">Manage and update</a>')+(SBMODE?'<button class="btn" data-act="signout">Sign out</button>':'');
+  const T=isF?[]:isM?[['manage','Clients'],['manage-meet','Calendar meetings'],['manage-daily','Daily updates'],['manage-team','Team, form links, import']]:[['today','Today'],['verified','Verified'],['unverified','Unverified'],['meetings','Meetings'],['websites','Websites'],['daily','Team daily']];
+  $('#tabs').innerHTML=T.map(([k,l])=>`<a href="#${k}" class="${k===r?'on':''}" data-t="${k}">${l}<span></span></a>`).join('');$('#tabs').hidden=isF;
+  const M=$('#main');vf=r==='websites'?'open':(r==='meetings'||r==='manage-meet')?'up':'all';
+  if(r==='today')M.innerHTML='<div class="hero" id="hero"></div><div class="groups" id="groups"></div>';
+  else if(r==='verified'||r==='unverified')M.innerHTML='<div class="bar"><input type="search" id="vq" placeholder="Search name, client no or phone" aria-label="Search clients"></div><div class="chips" id="chips"></div><div class="grid" id="cards"></div><p class="empty" id="vempty" hidden></p>';
+  else if(r==='websites')M.innerHTML='<div class="chips" id="chips"></div><div class="grid" id="cards"></div><p class="empty" id="vempty" hidden></p>';
+  else if(r==='daily')M.innerHTML=`<div class="dtop" id="dtop"></div><div class="bar"><select id="drg" aria-label="Period"><option value="today">Today</option><option value="week">Last 7 days</option><option value="month">Last 30 days</option><option value="all">All time</option></select><select id="dmf" aria-label="Team member"></select></div><h3 class="h3">Working performance</h3><div class="scroll" id="dperf"></div><h3 class="h3">Daily updates</h3><div class="grid" id="dlist"></div>`;
+  else if(r==='manage')M.innerHTML='<div class="mg" id="mg"><aside class="ml"><div class="bar"><input type="search" id="mq" placeholder="Search clients" aria-label="Search clients"><button class="pri" id="madd">+ New client</button></div><div id="mlist"></div></aside><section class="me" id="medit"></section></div>';
+  else if(r==='manage-daily')M.innerHTML='<div class="mg2"><section class="card2"><h3 class="h3" id="mdt" style="margin-top:4px">Add a daily update</h3><div id="mdform"></div></section><section><h3 class="h3" style="margin-top:4px">Saved updates</h3><div id="mdlist"></div></section></div>';
+  else if(r==='meetings'||r==='manage-meet')M.innerHTML=`<div class="card2" style="margin-bottom:12px"><div class="row" style="justify-content:space-between"><div><b>Discovery meeting calendar</b><p class="hint" id="syncst" style="margin:2px 0 0"></p></div><div class="row" id="bookrow"></div></div></div><div class="chips" id="chips"></div><div id="mlist2"></div>`;
+  else if(r==='manage-team')M.innerHTML=teamPage();
+  else M.innerHTML='<div class="formpage card2" id="fp"></div>';
+  if(r==='daily')$('#drg').value=dRange;
+  if(r==='manage'){$('#mg').classList.toggle('sel',!!sel);renderEditor()}
+  if(r==='manage-daily')buildDaily($('#mdform'),null);
+  if(r==='form-daily')buildDaily($('#fp'),null);
+  if(r==='form-client')buildFormClient();
+  closeDrawer()}
+
+/* ---------- TODAY ---------- */
+function groups(){const t=today(),soon=addDays(t,3),cs=clients().filter(active),G=[];const add=(k,hot,title,why,items)=>G.push({k,hot,title,why,items});
+  add('calls',1,'Calls to make','Follow-up calls due today or earlier.',cs.filter(c=>c.nextFollow&&c.nextFollow<=t).sort((a,b)=>a.nextFollow.localeCompare(b.nextFollow)).map(c=>[c,`${c.nextFollow<t?'Overdue since '+fmtD(c.nextFollow):'Today'}${c.callTime?' · best time: '+c.callTime:''}`]));
+  add('meet',1,'Meetings','Meetings booked for today or earlier.',cs.filter(c=>c.meetStatus==='scheduled'&&c.meetDate&&c.meetDate<=t).sort((a,b)=>(a.meetDate+(a.meetTime||'')).localeCompare(b.meetDate+(b.meetTime||''))).map(c=>[c,`${c.meetDate<t?'Overdue · '+fmtD(c.meetDate):'Today'}${c.meetTime?' · '+c.meetTime:''}${c.meetDur?' · '+c.meetDur+' min':''}`]));
+  add('fexp',1,'Final reports expected','The team promised these by today or earlier.',cs.filter(c=>isVer(c)&&!c.finalArrived&&c.finalExpected&&c.finalExpected<=t).sort((a,b)=>a.finalExpected.localeCompare(b.finalExpected)).map(c=>[c,`Promised for ${fmtD(c.finalExpected)}${c.finalBy?' by '+c.finalBy:''}`]));
+  add('init',1,'Initial reports to send','Verified clients whose initial report is not sent yet.',cs.filter(c=>isVer(c)&&!c.initialShared).map(c=>[c,c.initialLink?'Report link added, not sent yet':'No report link yet']));
+  add('call3',0,'Final report ready: call the client','No meeting booked yet.',cs.filter(c=>isVer(c)&&vStage(c)===3&&c.meetStatus!=='scheduled').map(c=>{const ci=callInfo(c);return [c,`${ci.n} call${ci.n===1?'':'s'} since final report${ci.np?', '+ci.np+' not picked':''}`]}));
+  add('reps',1,'Reports 1–6 due','Due in the next 3 days or overdue.',cs.filter(isVer).flatMap(c=>RN.filter(n=>{const r=(c.reps||{})[n];return r&&r.due&&!r.done&&r.due<=soon}).map(n=>[c,`Report ${n} · due ${fmtD(c.reps[n].due)}`])));
+  add('verify',0,'Verification follow-ups','Unverified profiles with a retry date today or earlier.',cs.filter(c=>isUnv(c)&&c.nextVerify&&c.nextVerify<=t).map(c=>[c,`${(VS[c.verifyStage]||VS.notstarted)[0]} · ${c.verifyTries||0} tries`]));
+  const P=[...S.projects.values()].filter(p=>S.clients.has(p.clientId));
+  add('web',1,'Websites due','Delivery due in the next 3 days or overdue.',P.filter(p=>p.dueDate&&p.dueDate<=soon&&!['delivered','done'].includes(p.status)).map(p=>[S.clients.get(p.clientId),`${p.title} · due ${fmtD(p.dueDate)}`]));
+  add('chg',0,'Website changes to do','Open change requests.',[...S.changes.values()].filter(x=>!x.done&&S.clients.has(x.clientId)).map(x=>[S.clients.get(x.clientId),String(x.text||'').slice(0,90)]));
+  const T=team(),f=new Set([...S.daily.values()].filter(x=>x.date===t).map(x=>x.member));
+  add('daily',0,'Daily updates not filled','Team members with no update for today.',T.filter(m=>!f.has(m)).map(m=>[null,m]));
+  return G}
+function rToday(){const G=groups(),n=k=>G.find(g=>g.k===k).items.length;
+  $('#hero').innerHTML=[['calls','Calls due'],['meet','Meetings'],['fexp','Final reports expected'],['init','Initial reports to send'],['web','Websites due']].map(([k,l])=>`<div class="${n(k)?'y':''}"><b>${n(k)}</b><span>${l}</span></div>`).join('');
+  const vis=G.filter(g=>g.items.length);
+  $('#groups').innerHTML=vis.length?vis.map(g=>{const all=showAll[g.k],its=all?g.items:g.items.slice(0,8);return `<section class="grp${g.hot?' hot':''}"><h3>${esc(g.title)}<span>${g.items.length}</span></h3><p class="why">${esc(g.why)}</p>${its.map(([c,s])=>c?`<button class="it" data-open="${esc(c.id)}"><b>${esc(cname(c))}</b><small>${esc(s)}</small></button>`:`<div class="it"><b>${esc(s)}</b></div>`).join('')}${g.items.length>8?`<button class="more" data-more="${g.k}">${all?'Show less':'Show all '+g.items.length}</button>`:''}</section>`}).join(''):'<p class="empty">Nothing due today. You’re all caught up.</p>'}
+
+/* ---------- CLIENT CARDS ---------- */
+const stepper=s=>`<div class="vst" aria-label="Step ${s} of 4">${VST.map((l,i)=>`${i?'<span class="ln"></span>':''}<i class="${i+1<s?'ok':i+1===s?'cur':''}" title="${esc(l)}">${i+1<s?'✓':i+1}</i>`).join('')}</div>`;
+function vNow(c,s){if(s===1)return `Send the initial report${okUrl(c.initialLink)?' (link added)':''}`;
+  if(s===2)return `Waiting for the final report${c.finalExpected?' · team promised '+dueTxt(c.finalExpected):' · no date from team yet'}${c.finalBy?' ('+esc(c.finalBy)+')':''}`;
+  if(s===3){const ci=callInfo(c);return `Call the client · ${ci.n} call${ci.n===1?'':'s'}${ci.np?', '+ci.np+' not picked':''}${c.meetStatus==='scheduled'?' · meeting '+dueTxt(c.meetDate)+(c.meetTime?' '+esc(c.meetTime):'')+(c.meetDur?' · '+c.meetDur+' min':''):''}`}
+  return `Meeting done${c.meetNext?' · next: '+esc(c.meetNext):''}`}
+function card(c){const n=nextAct(c);let body;
+  if(isVer(c)){const s=vStage(c);body=`${stepper(s)}<p class="nx"><b>Step ${s}: ${esc(VST[s-1])}</b><br>${vNow(c,s)}</p>`}
+  else if(isGmb(c)){const d=uDone(c),nx=USTEPS.find(([k])=>!c[k]);body=`<div class="prog"><i style="width:${d/5*100}%"></i></div><p class="nx">${d} of 5 steps done${nx?'<br><b>Next:</b> '+esc(nx[1]):''}</p><div class="row">${c.meetStatus?bdg(MS,c.meetStatus,'scheduled'):''}${bdg(VR,c.vResult,'pending')}</div>`}
+  else body='<p class="nx mu">Website client</p>';
+  return `<article class="card" tabindex="0" role="button" data-open="${esc(c.id)}"><div class="ch"><b>${esc(cname(c))}</b>${bdg(ST,c.status,'new')}</div>${body}<div class="meta"><span>${c.phone?esc(c.phone):'No phone'}${c.phone2?' · '+esc(c.phone2):''}</span>${zoomBtn(c)}${n?`<span>${esc(n[0])}: ${dueTxt(n[1])}</span>`:''}${c.acct&&c.acct!=='active'?`<span class="b s-ni">${esc(ACCT[c.acct]||c.acct)}</span>`:''}</div></article>`}
+function rClients(){const ver=route==='verified',all=clients().filter(ver?isVer:isUnv),q=($('#vq')?.value||'').trim().toLowerCase();
+  const CH=ver?[['all','All',()=>true]].concat(VST.map((l,i)=>['s'+(i+1),`Step ${i+1} · ${l}`,c=>vStage(c)===i+1])):[['all','All',()=>true],['todo','Steps pending',c=>uDone(c)<5],['meet','Meeting booked',c=>c.meetStatus==='scheduled'],['pending','Result pending',c=>(c.vResult||'pending')==='pending'],['rejected','Rejected',c=>c.vResult==='rejected']];
+  if(!CH.some(x=>x[0]===vf))vf='all';const fn=CH.find(x=>x[0]===vf)[2];
+  $('#chips').innerHTML=CH.map(([k,l,f])=>`<button data-vf="${k}" class="${vf===k?'on':''}">${esc(l)}<em>${all.filter(f).length}</em></button>`).join('');
+  const t=today(),a=all.filter(c=>fn(c)&&(!q||[c.name,c.clientNo,c.phone,c.phone2].join(' ').toLowerCase().includes(q))).sort((x,y)=>{const nx=nextAct(x),ny=nextAct(y);return (active(y)-active(x))||((nx?nx[1]:'9').localeCompare(ny?ny[1]:'9'))||byName(x,y)});
+  $('#cards').innerHTML=a.map(card).join('');const e=$('#vempty');e.hidden=a.length>0;e.textContent=all.length?'No clients match.':mode==='loading'?'':'No clients here yet. Add them in Manage.'}
+function rWeb(){const P=[...S.projects.values()],CH=[['open','Open',p=>p.status!=='done'],['all','All',()=>true]].concat(Object.entries(PS).map(([k,v])=>[k,v[0],p=>p.status===k]));
+  if(!CH.some(x=>x[0]===vf))vf='open';const fn=CH.find(x=>x[0]===vf)[2];
+  $('#chips').innerHTML=CH.map(([k,l,f])=>`<button data-vf="${k}" class="${vf===k?'on':''}">${esc(l)}<em>${P.filter(f).length}</em></button>`).join('');
+  const a=P.filter(fn).sort((x,y)=>(x.dueDate||'9').localeCompare(y.dueDate||'9'));
+  $('#cards').innerHTML=a.map(p=>{const c=S.clients.get(p.clientId)||{name:'(deleted client)'},oc=openCh(p.id).length;return `<article class="card" tabindex="0" role="button" data-open="${esc(p.clientId)}"><div class="ch"><b>${esc(cname(c))}</b>${bdg(PS,p.status,'notstarted')}</div><p class="nx">${esc(p.title)}</p>${siteRow(p)}<div class="meta"><span>Due: ${['delivered','done'].includes(p.status)?esc(fmtD(p.dueDate)||'—'):(dueTxt(p.dueDate)||'—')}</span>${p.deliveredDate?`<span>Delivered ${esc(fmtD(p.deliveredDate))}</span>`:''}${oc?`<span class="late">${oc} open change${oc>1?'s':''}</span>`:''}</div></article>`}).join('');
+  const e=$('#vempty');e.hidden=a.length>0;e.textContent=P.length?'No projects match.':'No website projects yet. Add them in Manage.'}
+
+/* ---------- TEAM DAILY (view) ---------- */
+function rDaily(){const T=team(),t=today(),rg=dRange,from=rg==='today'?t:rg==='week'?addDays(t,-6):rg==='month'?addDays(t,-29):'0000-00-00',span=rg==='today'?1:rg==='week'?7:rg==='month'?30:0,ALL=[...S.daily.values()];
+  const ms=$('#dmf'),opts='<option value="all">Everyone</option>'+[...new Set([...T,...ALL.map(x=>x.member)])].map(m=>`<option>${esc(m)}</option>`).join('');if(ms.dataset.o!==opts){ms.innerHTML=opts;ms.dataset.o=opts}ms.value=[...ms.options].some(o=>o.value===dMember)?dMember:'all';const mf=ms.value;
+  const filled=new Set(ALL.filter(x=>x.date===t).map(x=>x.member));
+  $('#dtop').innerHTML=`<b>${T.filter(m=>filled.has(m)).length} of ${T.length}</b><span>filled today’s update:</span> ${T.map(m=>`<span class="b ${filled.has(m)?'v':'s-new'}">${filled.has(m)?'✓ ':''}${esc(m)}</span>`).join(' ')}`;
+  const D=ALL.filter(x=>x.date>=from&&x.date<=t),members=[...new Set([...T,...D.map(x=>x.member)])].filter(m=>mf==='all'||m===mf),sum=(a,k)=>Math.round(a.reduce((s,x)=>s+(+x[k]||0),0)*10)/10;
+  const rows=members.map(m=>{const a=D.filter(x=>x.member===m);return {m,days:a.length,last:a.map(x=>x.date).sort().pop()||'',...Object.fromEntries(DN.map(([k])=>[k,sum(a,k)]))}}),maxC=Math.max(1,...rows.map(r=>r.calls)),DD=D.filter(x=>members.includes(x.member));
+  $('#dperf').innerHTML=`<table><thead><tr><th>Team member</th><th>Days filled</th>${DN.map(([,l])=>`<th>${l.split(' ')[0]}</th>`).join('')}<th>Last update</th></tr></thead><tbody>${rows.map(r=>`<tr><td><b>${esc(r.m)}</b></td><td>${span?`${r.days}/${span}<div class="pb"><i style="width:${Math.min(100,r.days/span*100)}%"></i></div>`:r.days}</td>${DN.map(([k])=>`<td>${r[k]}${k==='calls'?`<div class="pb"><i style="width:${r[k]/maxC*100}%"></i></div>`:''}</td>`).join('')}<td>${r.last?esc(fmtD(r.last)):'—'}</td></tr>`).join('')}<tr class="tot"><td>Total</td><td>${DD.length}</td>${DN.map(([k])=>`<td>${sum(DD,k)}</td>`).join('')}<td></td></tr></tbody></table>`;
+  const L=DD.sort((a,b)=>b.date.localeCompare(a.date)||a.member.localeCompare(b.member));
+  $('#dlist').innerHTML=L.length?L.map(dailyCard).join(''):'<p class="empty">No daily updates in this period yet.</p>'}
+function dailyCard(x,edit){return `<article class="card2 du"><div class="ch"><b>${esc(x.member)}</b><span class="mu sm">${esc(fmtD(x.date))}</span></div><div class="row" style="margin:6px 0">${DN.filter(([k])=>+x[k]).map(([k,l])=>`<span class="b s-new">${esc(l)}: ${esc(x[k])}</span>`).join('')}</div>${x.work?`<p>${esc(x.work)}</p>`:''}${(x.clientIds||[]).length?`<p class="mu sm" style="margin-top:6px">Clients: ${x.clientIds.map(id=>S.clients.get(id)).filter(Boolean).map(c=>esc(c.name)).join(', ')}</p>`:''}${x.blockers?`<p class="blk sm" style="margin-top:6px">Blocker: ${esc(x.blockers)}</p>`:''}${x.plan?`<p class="mu sm" style="margin-top:6px">Tomorrow: ${esc(x.plan)}</p>`:''}${edit?`<div class="fa"><button class="danger dz" data-act="deldaily" data-id="${esc(x.id)}">Delete</button><button data-act="editdaily" data-id="${esc(x.id)}">Edit</button></div>`:''}</article>`}
+
+/* ---------- HISTORY ---------- */
+function evHtml(x){const k=x.kind||'call';
+  if(k==='call')return `Call · ${x.picked?'Picked':'Not picked'} → ${bdg(ST,x.outcome,'new')}${x.followUp?` <span class="mu sm">· ${x.outcome==='meeting'?'meeting on':'call again'} ${esc(fmtD(x.followUp))}</span>`:''}${x.note?`<p>${esc(x.note)}</p>`:''}`;
+  if(k==='verify')return `Verification try (${esc(x.method||'')}) → <b>${x.result==='success'?'Verified':x.result==='failed'?'Failed':'Waiting'}</b>${x.next?` <span class="mu sm">· next ${esc(fmtD(x.next))}</span>`:''}${x.note?`<p>${esc(x.note)}</p>`:''}`;
+  if(k==='report')return `${x.n?'Report '+x.n:x.which==='final'?'Final report':'Initial report'} ${x.which==='final'&&!x.n?'arrived':'shared'}${x.date?' · '+esc(fmtD(x.date)):''} ${lnk(x.link,'Open')}`;
+  if(k==='meeting')return `Meeting ${esc(fmtD(x.date))}${x.time?' '+esc(x.time):''} → ${bdg(MS,x.status,'scheduled')}${x.next?` <span class="mu sm">· again ${esc(fmtD(x.next))}</span>`:''}${x.note?`<p>${esc(x.note)}</p>`:''}${x.nextStep?`<p><b>Next step:</b> ${esc(x.nextStep)}</p>`:''}`;
+  if(k==='daily')return `${esc(x.member)} daily update${x.text?`<p>${esc(x.text)}</p>`:''}`;
+  return esc(x.text||'')}
+const evCls=x=>{const k=x.kind||'call';return k==='call'?(x.picked?'p':'n'):k==='verify'?(x.result==='success'?'p':x.result==='failed'?'n':'r'):k==='report'||k==='meeting'?'r':'w'};
+function histHtml(c,canDel){const h=[...S.calls.values()].filter(x=>x.clientId===c.id).concat([...S.daily.values()].filter(x=>(x.clientIds||[]).includes(c.id)).map(x=>({kind:'daily',at:x.at||pd(x.date).getTime(),member:x.member,text:x.work}))).sort((a,b)=>b.at-a.at);
+  return h.length?`<ul class="hist">${h.map(x=>`<li class="${evCls(x)}"><div><time>${esc(fmtT(x.at))}</time>${evHtml(x)}</div>${canDel&&x.kind!=='daily'?`<button class="danger dz" data-act="delev" data-id="${esc(x.id)}">Delete</button>`:''}</li>`).join('')}</ul>`:'<p class="hint">Nothing saved yet.</p>'}
+
+/* ---------- DRAWER (view only) ---------- */
+function openDrawer(id){drawerId=id;rDrawer()}
+function closeDrawer(){drawerId=null;$('#drawer').classList.remove('open');$('#ov').hidden=true}
+function rDrawer(){const c=S.clients.get(drawerId),d=$('#drawer');if(!c){closeDrawer();return}const R=c.reps||{};let steps='';
+  if(isVer(c)){const s=vStage(c),ci=callInfo(c),li=(n,title,body)=>`<li class="${n===s?'cur':''}"><i class="sn ${n<s?'ok':n===s?'cur':''}">${n<s?'✓':n}</i><div><b>${title}</b>${body}</div></li>`;
+    steps=`<div class="sec"><h4>Verified steps</h4><ol class="sl">${li(1,'Initial report',`<small>${c.initialShared?'Sent to client'+(c.initialDate?' · '+esc(fmtD(c.initialDate)):''):'Not sent yet'}</small>${lnk(c.initialLink,'Open initial report')}`)}${li(2,'Final report',`<small>${c.finalArrived?'Arrived '+esc(fmtD(c.finalArrivedDate)):'Not arrived yet'}${c.finalExpected?' · team promised '+esc(fmtD(c.finalExpected)):''}${c.finalBy?' ('+esc(c.finalBy)+')':''}</small>${c.finalNote?`<small>${esc(c.finalNote)}</small>`:''}${lnk(c.finalLink,'Open final report')}`)}${li(3,'Client call and meeting',`<small>${ci.n} call${ci.n===1?'':'s'} since final report${ci.np?', '+ci.np+' not picked':''}</small><small>${esc(lastCall(ci))}</small>${ci.last&&ci.last.note?`<small>“${esc(ci.last.note)}”</small>`:''}<small>${c.meetStatus==='scheduled'?'Meeting booked: '+esc(meetWhen(c)):'No meeting booked'}</small><div class="row" style="margin-top:6px">${meetBtns(c)}</div>`)}${li(4,'Meeting done',`<small>${c.reportMeeting?'Held '+esc(fmtD(c.lastMeet)):'Not yet'}</small>${c.meetNext?`<small><b>Next step:</b> ${esc(c.meetNext)}</small>`:''}<div class="row" style="margin-top:6px">${mailBtn(c)}</div>`)}</ol></div>`;
+    if(RN.some(n=>R[n]&&(R[n].due||R[n].done||R[n].teamLink)))steps+=`<div class="sec"><h4>Reports 1–6</h4><ol class="sl">${RN.map(n=>{const r=R[n]||{};return `<li><i class="sn ${r.done?'ok':''}">${n}</i><div><small>${r.done?'Shared '+esc(fmtD(r.sharedDate)):r.due?'Due '+dueTxt(r.due):'No date'}${r.teamLink?' · team uploaded':''}</small>${lnk(r.teamLink,'Open report')}</div></li>`}).join('')}</ol></div>`;
+    steps+=`<div class="sec"><h4>Dues and follow-up</h4><dl class="kv"><dt>Team due</dt><dd>${yn(c.teamDue)}</dd><dt>Client due</dt><dd>${yn(c.clientDue)}</dd><dt>Follow-up</dt><dd>${c.followYes?(c.nextFollow?dueTxt(c.nextFollow):'Yes'):'No'}</dd></dl></div>`}
+  else if(isGmb(c)){steps=`<div class="sec"><h4>Unverified steps</h4><ol class="sl"><li><i class="sn ${c.profileStart?'ok':''}">•</i><div><b>Profile start</b><small>${c.profileStart?esc(fmtD(c.profileStart)):'No date'}</small></div></li>${USTEPS.map(([k,l],i)=>`<li><i class="sn ${c[k]?'ok':''}">${c[k]?'✓':i+1}</i><div><b>${esc(l)}</b>${k==='teamUploaded'&&okUrl(c.teamFlyerLink)?lnk(c.teamFlyerLink,'Download flyer'):''}${k==='meetingDone'?`<small>${c.meetStatus?esc(MS[c.meetStatus][0])+(c.meetStatus==='scheduled'&&c.meetDate?' · '+esc(fmtD(c.meetDate))+(c.meetTime?' '+esc(c.meetTime):''):''):'No meeting booked'}</small><div class="row" style="margin-top:6px">${meetBtns(c)}</div>`:''}</div></li>`).join('')}<li><i class="sn">?</i><div><b>After meeting</b><div style="margin-top:4px">${bdg(VR,c.vResult,'pending')}</div><div class="row" style="margin-top:6px">${mailBtn(c)}</div></div></li></ol><dl class="kv" style="margin-top:8px"><dt>Verification</dt><dd>${bdg(VS,c.verifyStage,'notstarted')} <span class="mu sm">${c.verifyTries||0} tries${c.nextVerify?' · next '+esc(fmtD(c.nextVerify)):''}</span></dd><dt>Our flyer</dt><dd>${lnk(c.flyerLink,'Open')||'—'}</dd></dl></div>`}
+  const tn=c.tnotes||{},names=Object.keys(tn).filter(k=>tn[k]),blk=(l,v)=>v?`<span class="nb">${esc(l)}</span><p class="txt">${esc(v)}</p>`:'';
+  const notes=names.map(m=>blk(m+' notes',tn[m])).join('')+blk('Upsell',c.upsell)+blk('After-meeting notes',c.meetNotes)+blk('Next step',c.meetNext&&!isVer(c)?c.meetNext:'')+blk('General notes',c.notes);
+  const P=projOf(c.id);
+  d.innerHTML=`<div class="dh"><div><h2></h2><div class="row">${isGmb(c)?(isVer(c)?'<span class="b v">Verified</span>':'<span class="b u">Unverified</span>'):'<span class="b s-ni">Website only</span>'}${bdg(ST,c.status,'new')}${c.acct&&c.acct!=='active'?`<span class="b s-ni">${esc(ACCT[c.acct])}</span>`:''}</div></div><button class="x" data-close-drawer aria-label="Close">×</button></div>
+  <div class="row" style="margin-top:10px"><button class="pri" data-go="${esc(c.id)}">Update this client</button></div>
+  <div class="sec"><h4>Contact</h4><dl class="kv"><dt>Client no</dt><dd>${c.clientNo?'#'+esc(c.clientNo):'—'}</dd><dt>Phone</dt><dd>${c.phone?`${esc(c.phone)}<div class="row" style="margin-top:6px">${zoomA(c.phone,c.name,'Call on Zoom')}<button class="cp" data-act="copy" data-v="${esc(c.phone)}">Copy number</button></div>`:'—'}</dd>${c.phone2?`<dt>Phone 2</dt><dd>${esc(c.phone2)}<div class="row" style="margin-top:6px">${zoomA(c.phone2,c.name,'Call on Zoom')}<button class="cp" data-act="copy" data-v="${esc(c.phone2)}">Copy number</button></div></dd>`:''}<dt>Email</dt><dd>${c.email?esc(c.email):'—'}${c.email?`<div class="row" style="margin-top:6px">${mailBtn(c)}</div>`:''}</dd><dt>Best time</dt><dd>${c.callTime?esc(c.callTime):'—'}</dd><dt>Zoom</dt><dd>${lnk(c.zoomLink,'Open Zoom link')||'—'}</dd>${c.homeAddress||c.addrNeeded?`<dt>Home</dt><dd>${c.homeAddress?esc(c.homeAddress):'<span class="late">Needed</span>'}</dd>`:''}${c.officeAddress||c.officeNeeded?`<dt>Office</dt><dd>${c.officeAddress?esc(c.officeAddress):'<span class="late">Needed</span>'}</dd>`:''}</dl></div>
+  ${steps}<div class="sec"><h4>Notes</h4>${notes||'<p class="hint">No notes yet.</p>'}</div>
+  ${P.length?`<div class="sec"><h4>Website projects</h4>${P.map(p=>`<div class="txt"><b>${esc(p.title)}</b> ${bdg(PS,p.status,'notstarted')}<br><span class="mu sm">Due ${esc(fmtD(p.dueDate)||'—')}${openCh(p.id).length?' · '+openCh(p.id).length+' open changes':''}</span>${siteRow(p)}</div>`).join('')}</div>`:''}
+  <div class="sec"><h4>History</h4>${histHtml(c,false)}</div>`;
+  d.querySelector('h2').textContent=cname(c);d.classList.add('open');$('#ov').hidden=false}
+
+/* ---------- FORM PIECES ---------- */
+const fv=v=>esc(v??'');
+const IN=(n,l,v,t='text',x='')=>`<div><label>${l}<input name="${n}" type="${t}" value="${fv(v)}" ${x}></label></div>`;
+const CK=(n,l,on)=>`<label class="ck"><input type="checkbox" name="${n}"${on?' checked':''}> ${l}</label>`;
+const SEL=(n,l,opts,v)=>`<div><label>${l}<select name="${n}">${opts.map(([k,t])=>`<option value="${fv(k)}"${String(k)===String(v??'')?' selected':''}>${esc(t)}</option>`).join('')}</select></label></div>`;
+const TA=(n,l,v,ph='',rows=3)=>`<label>${l}<textarea name="${n}" rows="${rows}" placeholder="${fv(ph)}">${esc(v||'')}</textarea></label>`;
+const RG=(n,opts,v)=>`<div class="rg" role="radiogroup">${opts.map(([k,t])=>`<label><input type="radio" name="${n}" value="${k}"${String(v)===String(k)?' checked':''}> ${esc(t)}</label>`).join('')}</div>`;
+const F=(k,c,inner,btn,extra='')=>`<form data-f="${k}" data-c="${esc(c.id||'')}">${inner}<div class="fa">${extra}<button class="pri">${btn}</button></div></form>`;
+const teamOpts=cur=>[['','Choose…']].concat([...new Set(team().concat(cur?[cur]:[]))].map(m=>[m,m]));
+
+const fIR=c=>F('ir',c,`<div class="two">${IN('link','Initial report link',c.initialLink,'url','placeholder="https://drive.google.com/…"')}${IN('date','Report date',c.initialDate||today(),'date')}</div><p class="hint">Keep the report in Google Drive, share it as “Anyone with the link”, then paste the link here.</p>${CK('sent','Sent to client',c.initialShared)}`,'Save initial report');
+const fFR=c=>F('fr',c,`<div class="two">${IN('exp','Team says ready by',c.finalExpected,'date')}${SEL('by','Who promised it',teamOpts(c.finalBy),c.finalBy)}</div><label>Has the final report arrived?</label>${RG('arr',[['1','Yes, arrived'],['0','No, not yet']],c.finalArrived?'1':'0')}<div class="two">${IN('adate','Arrived on',c.finalArrivedDate||today(),'date')}${IN('link','Final report link',c.finalLink,'url','placeholder="https://drive.google.com/…"')}</div>${TA('note','Notes',c.finalNote,'Anything the team said about this report',2)}`,'Save final report');
+const fCall=c=>F('call',c,`<label>Did the client pick up?</label>${RG('picked',[['1','Picked'],['0','Not picked']],'')}${SEL('out','If picked, what happened?',[['','Choose…']].concat(OUT.map(k=>[k,ST[k][0]])),'')}<div class="two">${IN('fu','Call again on, or meeting date','','date')}${IN('fut','Meeting time','','time')}</div>${TA('note','What did the client say?','','e.g. Client said let’s do the meeting next week',2)}`,'Save call');
+const fMeet=c=>F('meet',c,`${SEL('st','What do you want to save?',[['scheduled','Book a meeting'],['done','Meeting happened'],['notpicked','Client did not join'],['declined','Meeting declined']],c.meetStatus==='scheduled'?'done':'scheduled')}<div class="two">${IN('date','Meeting date',c.meetDate||today(),'date')}${IN('time','Time',c.meetTime,'time')}</div><div class="two">${IN('nd','Set again on (optional)','','date')}${IN('nt','New time','','time')}</div>${TA('note','Meeting notes','','What was discussed, what the client needs',3)}${IN('next','Next step','','text','placeholder="e.g. Send upsell offer on Friday"')}`,'Save meeting');
+const fReps=c=>{const R=c.reps||{};return F('reps',c,RN.map(n=>{const r=R[n]||{};return `<div class="rr"><b>Report ${n}</b><div class="two">${IN('d'+n,'Due date',r.due,'date')}${IN('l'+n,'Team upload link',r.teamLink,'url','placeholder="https://…"')}</div>${CK('s'+n,'Shared with client',r.done)}</div>`}).join(''),'Save reports')};
+const fDues=c=>F('dues',c,`${CK('teamDue','Team has something due',c.teamDue)}${CK('clientDue','Client has something due',c.clientDue)}${CK('reportMeeting','Client report meeting held',c.reportMeeting)}${CK('followYes','Next follow-up needed',c.followYes)}<div class="two">${IN('fdate','Follow-up date',c.nextFollow,'date')}</div>`,'Save');
+const fSteps=c=>F('steps',c,`<div class="two">${IN('profileStart','Profile start date',c.profileStart,'date')}</div>${USTEPS.map(([k,l])=>CK(k,l,c[k])).join('')}<div class="two">${IN('teamFlyerLink','Flyer file from flyer team (link)',c.teamFlyerLink,'url','placeholder="https://…"')}${IN('flyerLink','Our flyer link',c.flyerLink,'url','placeholder="https://…"')}</div>`,'Save steps');
+const fResult=c=>F('res',c,`${RG('r',[['pending','Pending'],['verified','Verified'],['rejected','Rejected']],c.vResult||'pending')}<p class="hint">Verified moves the client to the Verified tab.</p>`,'Save result');
+const fVerify=c=>F('vtry',c,`<div class="two">${SEL('r','Result',[['waiting','Tried, waiting'],['failed','Failed, retry'],['success','Verified']],'waiting')}${SEL('m','Method',['Video','Phone / SMS','Email','Postcard','Instant','Other'].map(x=>[x,x]),'Video')}${IN('next','Try again on',addDays(today(),2),'date')}</div>${TA('note','Notes','','What Google asked for',2)}`,'Save try');
+const fNotes=c=>{const tn=c.tnotes||{},names=[...new Set([...team(),...Object.keys(tn).filter(k=>tn[k])])];return F('notes',c,`${IN('zoom','Zoom link',c.zoomLink,'url','placeholder="https://zoom.us/j/…"')}${names.map(m=>`<label>${esc(m)} notes<textarea data-m="${esc(m)}" rows="2">${esc(tn[m]||'')}</textarea></label>`).join('')}${TA('upsell','Upsell notes',c.upsell,'What else we can offer this client',2)}${TA('mnotes','After-meeting notes',c.meetNotes,'',3)}${IN('mnext','Next step',c.meetNext)}${TA('notes','General notes',c.notes,'',2)}`,'Save notes')};
+const fTNote=c=>F('tnote',c,`${SEL('m','Your name',teamOpts(''),'')}${TA('note','Note','','What you did or found for this client',3)}`,'Save note');
+const fDetails=c=>F('details',c,`<div class="two">${IN('name','Name / business',c.name,'text','required autocomplete="off"')}${IN('clientNo','Client no',c.clientNo,'text','placeholder="Auto if empty" autocomplete="off"')}${IN('phone','Phone',c.phone,'tel','autocomplete="off" placeholder="+1 (555) 123-4567"')}${IN('phone2','Second phone (optional)',c.phone2,'tel','autocomplete="off" placeholder="+1 (555) 123-4567"')}${IN('email','Email',c.email,'email','autocomplete="off"')}${IN('callTime','Best time to call',c.callTime,'text','placeholder="Weekdays after 2pm"')}${SEL('type','Profile',[['unverified','Unverified'],['verified','Verified']],c.type||'unverified')}${SEL('acct','Account',Object.entries(ACCT),c.acct||'active')}</div>${CK('gmb','Google Business Profile client',c.id?isGmb(c):true)}${CK('website','Website client',!!c.website)}${CK('addrNeeded','Home address needed',c.addrNeeded)}${IN('homeAddress','Home address',c.homeAddress)}${CK('officeNeeded','Office address needed',c.officeNeeded)}${IN('officeAddress','Office address',c.officeAddress)}`,c.id?'Save details':'Add client',c.id?`<button type="button" class="danger dz" data-act="delclient" data-c="${esc(c.id)}">Delete client</button><span class="sp"></span>`:'');
+function fWeb(c){const P=projOf(c.id).sort((a,b)=>(b.created||0)-(a.created||0)),pf=(p)=>`<form data-f="proj" data-c="${esc(c.id)}" data-p="${esc(p.id||'')}"><div class="two">${IN('title','Project',p.title,'text','required placeholder="e.g. 5-page business website"')}${SEL('status','Status',Object.entries(PS).map(([k,v])=>[k,v[0]]),p.status||'notstarted')}${IN('start','Start date',p.startDate||today(),'date')}${IN('due','Delivery due',p.dueDate,'date')}</div>${IN('url','Website link',p.url,'url','placeholder="https://clientwebsite.com"')}${TA('notes','What the client wants',p.notes,'',2)}<div class="fa">${p.id?`<button type="button" class="danger dz" data-act="delproj" data-p="${esc(p.id)}">Delete project</button><span class="sp"></span>`:''}<button class="pri">${p.id?'Save project':'Add project'}</button></div></form>`;
+  return P.map(p=>{const chs=[...S.changes.values()].filter(x=>x.projectId===p.id).sort((a,b)=>(a.done-b.done)||(b.requested||0)-(a.requested||0));return `<div class="sub2">${pf(p)}<b class="sm">Change requests</b><ul>${chs.map(x=>`<li class="${x.done?'d':''}"><span>${esc(x.text)}${x.due&&!x.done?` · due ${esc(fmtD(x.due))}`:''}</span><button data-act="${x.done?'chundo':'chdone'}" data-x="${esc(x.id)}">${x.done?'Undo':'Done'}</button><button class="danger dz" data-act="chdel" data-x="${esc(x.id)}">Delete</button></li>`).join('')}</ul><form data-f="chg" data-c="${esc(c.id)}" data-p="${esc(p.id)}"><div class="two">${IN('text','New change request','','text','required placeholder="e.g. Change header photo"')}${IN('due','Due by',addDays(today(),3),'date')}</div><div class="fa"><button>Add change</button></div></form></div>`}).join('')+`<div class="sub2"><b class="sm">Add a website project</b>${pf({})}</div>`}
+
+/* ---------- MANAGE: clients ---------- */
+function rMList(){const box=$('#mlist');if(!box)return;const q=($('#mq')?.value||'').trim().toLowerCase(),a=clients().filter(c=>!q||[c.name,c.clientNo,c.phone,c.phone2].join(' ').toLowerCase().includes(q)).sort(byName);
+  box.innerHTML=a.length?a.map(c=>`<button class="mi${c.id===sel?' on':''}" data-sel="${esc(c.id)}"><b>${esc(cname(c))}</b><small>${esc(stLabel(c))}</small></button>`).join(''):`<p class="empty">${clients().length?'No match.':'No clients yet.'}</p>`;
+  $('#mg')?.classList.toggle('sel',!!sel)}
+function renderEditor(){const box=$('#medit');if(!box)return;$('#mg')?.classList.toggle('sel',!!sel);
+  if(sel==='new'){box.innerHTML=`<div class="eh"><button class="btn back" data-back>← All clients</button><div><h2>New client</h2></div></div><section class="card2">${fDetails({})}</section>`;box.dataset.for='new';return}
+  const c=S.clients.get(sel);if(!c){box.innerHTML='<div class="card2 empty">Choose a client from the list, or tap “+ New client”.</div>';box.dataset.for='';return}
+  const same=box.dataset.for===c.id,open=new Set([...box.querySelectorAll('details[open]')].map(d=>d.dataset.k)),secs=[],sx=(k,t,h,html,now)=>secs.push({k,t,h,html,now});
+  if(isVer(c)){const s=vStage(c);sx('ir','Step 1 · Initial report','Add the link and mark it sent',fIR(c),s===1);sx('fr','Step 2 · Final report','Team date, arrived yes or no, link',fFR(c),s===2);sx('call','Step 3 · Log a call','Picked or not, and what the client said',fCall(c),s===3);sx('meet','Step 3 and 4 · Meeting','Book it, or save what happened and the next step',fMeet(c),s===4);sx('reps','Reports 1–6','Due dates, team links, shared',fReps(c));sx('dues','Dues and follow-up','Team due, client due, follow-up',fDues(c))}
+  else if(isGmb(c)){sx('steps','Flyer and meeting steps','Tick each step when it is done',fSteps(c),true);sx('call','Log a call','Picked or not, and what the client said',fCall(c));sx('meet','Meeting','Book it, or save what happened',fMeet(c));sx('res','After meeting result','Pending, verified or rejected',fResult(c));sx('vtry','Verification try','Method, result, retry date',fVerify(c))}
+  else sx('call','Log a call','',fCall(c),true);
+  sx('notes','Notes and Zoom link','Team notes, upsell, meeting notes',fNotes(c));sx('details','Client details','Name, phone, addresses, verified or not, delete',fDetails(c));sx('web','Website projects','Projects and change requests',fWeb(c));
+  let first=true;box.innerHTML=`<div class="eh"><button class="btn back" data-back>← All clients</button><div><h2></h2><p class="sm mu" id="esum" style="margin:2px 0 0"></p></div>${zoomBtn(c)}${meetBtns(c)}${mailBtn(c)}<button class="btn" data-open="${esc(c.id)}">View</button></div>${secs.map(x=>{const o=same?open.has(x.k):(x.now&&first);if(x.now&&first)first=false;return `<details class="fx${x.now?' now':''}" data-k="${x.k}"${o?' open':''}><summary><span>${esc(x.t)}${x.h?`<small>${esc(x.h)}</small>`:''}</span></summary><div class="fb">${x.html}</div></details>`}).join('')}<details class="fx" data-k="hist"${same&&open.has('hist')?' open':''}><summary><span>History<small>Every saved change. Delete wrong entries here.</small></span></summary><div class="fb" id="ehist"></div></details>`;
+  box.querySelector('h2').textContent=cname(c);box.dataset.for=c.id;rLive()}
+function rLive(){const c=S.clients.get(sel);if(!c)return;const e=$('#esum'),h=$('#ehist');if(e)e.textContent=stLabel(c)+(c.phone?' · '+c.phone:'')+(c.phone2?' · '+c.phone2:'');if(h)h.innerHTML=histHtml(c,true)}
+
+/* ---------- daily form ---------- */
+function buildDaily(box,x){if(!box)return;ddSel=new Set(x?.clientIds||[]);const T=team(),m=x?x.member:(T[0]||'');
+  box.innerHTML=`<form data-f="daily" data-id="${esc(x?.id||'')}"><div class="two"><div><label>Date<input name="date" type="date" required value="${fv(x?x.date:today())}"></label></div>${SEL('member','Team member',[...new Set(T.concat(m?[m]:[]))].map(v=>[v,v]),m)}</div><div class="two">${DN.map(([k,l])=>IN(k,l,x&&x[k]?x[k]:'','number',`min="0" ${k==='hours'?'step="0.5" inputmode="decimal"':'inputmode="numeric"'}`)).join('')}</div>${TA('work','Work done today',x?.work,'What you finished, who you spoke to, what moved forward',3)}<label>Clients worked on<input id="ddf" type="search" placeholder="Filter by name or client no" autocomplete="off"></label><div class="cl" id="ddc"></div>${TA('blockers','Blockers or help needed',x?.blockers,'',2)}${TA('plan','Plan for tomorrow',x?.plan,'',2)}<div class="fa">${x&&route==='manage-daily'?'<button type="button" data-act="newdaily">Cancel edit</button><span class="sp"></span>':''}<button class="pri">Save update</button></div></form>`;refreshDailyClients()}
+function refreshDailyClients(){const box=$('#ddc');if(!box)return;const f=($('#ddf')?.value||'').trim().toLowerCase(),cs=clients().sort((a,b)=>(ddSel.has(b.id)-ddSel.has(a.id))||byName(a,b)).filter(c=>!f||ddSel.has(c.id)||[c.name,c.clientNo].join(' ').toLowerCase().includes(f)).slice(0,200);
+  box.innerHTML=cs.map(c=>`<label class="ck"><input type="checkbox" data-dd="${esc(c.id)}"${ddSel.has(c.id)?' checked':''}> ${esc(cname(c))}</label>`).join('')||'<p class="hint">No clients match.</p>'}
+function rMDaily(){const box=$('#mdlist');if(!box)return;const L=[...S.daily.values()].sort((a,b)=>b.date.localeCompare(a.date)||a.member.localeCompare(b.member));box.innerHTML=L.length?`<div class="grid">${L.slice(0,120).map(x=>dailyCard(x,true)).join('')}</div>`:'<p class="empty">No daily updates yet.</p>';refreshDailyClients()}
+
+/* ---------- team page ---------- */
+function teamPage(){return `<div class="mg2"><section class="card2"><h3 class="h3" style="margin-top:4px">Form links</h3><p class="hint">Send these links to people who should only fill forms. They open straight to the form, without the dashboard.</p>
+  <b class="sm" style="display:block;margin-top:12px">Daily update form</b><div class="lnk"><code>${APP_URL}#form-daily</code><button data-act="copy" data-v="${APP_URL}#form-daily">Copy</button></div>
+  <b class="sm" style="display:block;margin-top:12px">Client update form</b><p class="hint">Log a call, a meeting, an initial or final report, flyer steps or a team note.</p><div class="lnk"><code>${APP_URL}#form-client</code><button data-act="copy" data-v="${APP_URL}#form-client">Copy</button></div>
+  <p class="hint" style="margin-top:12px">Anyone you share the page with can still change the link to reach the dashboard. Share it only with your own team.</p></section>
+  <section class="card2"><h3 class="h3" style="margin-top:4px">Google Calendar</h3><p class="hint">Booked meetings get an “Add to Google Calendar” button. Enter the Google account the meetings should go into.</p><form data-f="cal"><label>Client booking page link (optional)<input name="booking" type="url" autocomplete="off" placeholder="https://calendar.app.google/…" value="${fv((S.settings.get('calendar')||{}).booking)}"></label><p class="hint">Only if you make a Google appointment booking page for clients. Leave empty if your team sets the meetings.</p><label>Calendar email<input name="email" type="email" autocomplete="off" placeholder="team@yourcompany.com" value="${fv(calAcct())}"></label><label>Meeting times are in<select name="tz">${[...new Set([(S.settings.get('calendar')||{}).tz||myTz(),...TZS].filter(Boolean))].map(z=>`<option${z===((S.settings.get('calendar')||{}).tz||myTz())?' selected':''}>${esc(z)}</option>`).join('')}</select></label><p class="hint">Pick the time zone you type meeting times in. Google converts it for everyone else.</p><div class="fa"><button class="pri">Save calendar</button></div></form></section>
+  <section class="card2"><h3 class="h3" style="margin-top:4px">Team members</h3><form data-f="team"><label>One name per line<textarea name="names" rows="6">${esc(team().join('\n'))}</textarea></label><p class="hint">Each name gets a notes box on every client and a row in Team daily.</p><div class="fa"><button class="pri">Save team</button></div></form></section>
+  <section class="card2"><h3 class="h3" style="margin-top:4px">Backup and move data</h3><p class="hint">Copy every client, meeting, note and update as one block of text. Paste a block below to load it here.</p><div class="row" style="margin-top:10px"><button data-act="backup">Copy full backup</button></div><form data-f="restore"><label>Paste a backup<textarea name="json" rows="4" placeholder="Paste the copied backup here"></textarea></label><div class="fa"><button class="pri">Load backup</button></div></form></section>
+  <section class="card2"><h3 class="h3" style="margin-top:4px">Import and export</h3><p class="hint">Import needs a CSV with a “name” column. Phone, email and type (verified or unverified) are optional.</p><div class="row" style="margin-top:10px"><button data-act="import">Import clients from CSV</button><button data-act="csv">Copy clients as CSV</button><button data-act="csvd">Copy daily updates as CSV</button></div></section></div>`}
+
+/* ---------- form-only client page ---------- */
+const FCT=[['call','Call'],['meet','Meeting'],['ir','Initial report'],['fr','Final report'],['steps','Flyer steps'],['tnote','Team note']];
+function buildFormClient(){$('#fp').innerHTML=`<label style="display:block;font-size:13px;font-weight:700">Client<select id="fcc" style="margin-top:4px"></select></label><p style="font-size:13px;font-weight:700;margin:12px 0 0">What do you want to update?</p><div class="rg" id="fct">${FCT.map(([k,l])=>`<label><input type="radio" name="fct" value="${k}"${k===fcType?' checked':''}> ${l}</label>`).join('')}</div><div id="fcf" style="margin-top:6px"></div>`;refreshFcClients(true);buildFc()}
+function refreshFcClients(force){const s=$('#fcc');if(!s||(!force&&document.activeElement===s))return;const html='<option value="">Choose a client…</option>'+clients().sort(byName).map(c=>`<option value="${esc(c.id)}">${esc(cname(c))}</option>`).join('');if(force||s.dataset.h!==html){s.innerHTML=html;s.dataset.h=html;s.value=S.clients.has(fcClient)?fcClient:''}}
+function buildFc(){const box=$('#fcf');if(!box)return;const c=S.clients.get(fcClient);if(!c){box.innerHTML='<p class="hint">Choose a client first.</p>';return}box.innerHTML=({call:fCall,meet:fMeet,ir:fIR,fr:fFR,steps:fSteps,tnote:fTNote}[fcType])(c)}
+function thanks(msg){const fp=$('#fp');if(!fp)return;fp.innerHTML=`<div class="thanks"><b>Saved</b><p class="mu"></p><button class="pri" data-act="again">Submit another</button></div>`;fp.querySelector('p').textContent=msg}
+
+/* ---------- submit handlers ---------- */
+const val=(f,n)=>(f.elements[n]?.value||'').trim();
+const chk=(f,n)=>!!f.elements[n]?.checked;
+const bad=(...ls)=>{if(ls.some(l=>l&&!okUrl(l))){toast('Links must start with https://');return true}return false};
+const H={
+  ir(f,c){const l=val(f,'link');if(bad(l))return;const sh=chk(f,'sent'),d=val(f,'date');edit(c,{initialLink:l,initialDate:d,initialShared:sh},sh&&!c.initialShared?{kind:'report',which:'initial',date:d,link:l}:null,sh&&!c.initialShared?'Initial report sent. Next: final report':'Initial report saved')},
+  fr(f,c){const arr=val(f,'arr')==='1',l=val(f,'link');if(bad(l))return;const exp=val(f,'exp'),by=val(f,'by'),u={finalExpected:exp,finalBy:by,finalArrived:arr,finalNote:val(f,'note')},E=[];
+    if(exp&&(exp!==c.finalExpected||by!==(c.finalBy||'')))E.push({kind:'project',text:`Team promised final report by ${fmtD(exp)}${by?' ('+by+')':''}`});
+    if(arr){u.finalArrivedDate=val(f,'adate')||today();if(l)u.finalLink=l;if(!c.finalArrived){u.finalArrivedAt=Date.now();E.push({kind:'report',which:'final',date:u.finalArrivedDate,link:l})}}
+    else if(c.finalArrived)E.push({kind:'project',text:'Final report marked not arrived'});else if(!E.length)E.push({kind:'project',text:'Checked: final report not arrived yet'});
+    edit(c,u,E,arr&&!c.finalArrived?'Final report arrived. Next: call the client':'Final report saved')},
+  call(f,c){const pk=val(f,'picked');if(!pk){toast('Choose Picked or Not picked');return}const picked=pk==='1',out=val(f,'out');if(picked&&!out){toast('Choose what happened on the call');return}
+    const st=picked?out:'noans';let fu=val(f,'fu');if(st==='noans'&&!fu)fu=addDays(today(),1);if(st==='meeting'&&!fu){toast('Pick the meeting date');return}
+    const at=Date.now(),u={status:st,lastCall:at,attempts:(c.attempts||0)+1,nextFollow:['noans','interested','follow','callback'].includes(st)?fu:''};if(st==='meeting')Object.assign(u,{meetStatus:'scheduled',meetDate:fu,meetTime:val(f,'fut')});
+    run(async()=>{await put('calls',uid(),{clientId:c.id,at,kind:'call',picked,outcome:st,note:val(f,'note'),followUp:fu});await patch('clients',c.id,u)},'Call saved · '+ST[st][0])},
+  meet(f,c){const m=val(f,'st'),date=val(f,'date'),time=val(f,'time'),nd=m==='scheduled'||m==='declined'?'':val(f,'nd'),nt=val(f,'nt'),note=val(f,'note'),next=val(f,'next');if(!date){toast('Pick the meeting date');return}
+    const u={};if(m==='scheduled')Object.assign(u,{meetStatus:'scheduled',meetDate:date,meetTime:time});else if(nd)Object.assign(u,{meetStatus:'scheduled',meetDate:nd,meetTime:nt});else Object.assign(u,{meetStatus:m,meetDate:'',meetTime:''});
+    if(m==='done'){u.meetingDone=true;u.lastMeet=date;if(isVer(c))u.reportMeeting=true;if(note)u.meetNotes=(c.meetNotes?c.meetNotes+'\n\n':'')+fmtD(date)+': '+note;if(next)u.meetNext=next}
+    run(async()=>{await ev(c.id,{kind:'meeting',status:m,date,time,note,next:nd,nextTime:nd?nt:'',nextStep:next});await patch('clients',c.id,u)},m==='scheduled'?'Meeting booked for '+fmtD(date):nd?'Saved · next meeting '+fmtD(nd):'Meeting saved')},
+  reps(f,c){const old=c.reps||{},reps={},E=[];for(const n of RN){const l=val(f,'l'+n);if(bad(l))return;const done=chk(f,'s'+n),o=old[n]||{};reps[n]={due:val(f,'d'+n),teamLink:l,done,sharedDate:done?(o.sharedDate||today()):'',note:o.note||''};if(done&&!o.done)E.push({kind:'report',which:'final',n,date:today(),link:l})}edit(c,{reps},E,'Reports saved')},
+  dues(f,c){const u={teamDue:chk(f,'teamDue'),clientDue:chk(f,'clientDue'),reportMeeting:chk(f,'reportMeeting'),followYes:chk(f,'followYes')};if(u.followYes)u.nextFollow=val(f,'fdate')||c.nextFollow||addDays(today(),3);
+    const ch=[['teamDue','Team due'],['clientDue','Client due'],['reportMeeting','Report meeting'],['followYes','Follow-up']].filter(([k])=>!!c[k]!==u[k]).map(([k,l])=>l+': '+yn(u[k]));edit(c,u,ch.length?{kind:'project',text:ch.join(', ')}:null,'Saved')},
+  steps(f,c){const tl=val(f,'teamFlyerLink'),fl=val(f,'flyerLink');if(bad(tl,fl))return;const u={profileStart:val(f,'profileStart'),teamFlyerLink:tl,flyerLink:fl};USTEPS.forEach(([k])=>u[k]=chk(f,k));if(tl&&!c.teamFlyerLink)u.teamUploaded=true;
+    const ch=USTEPS.filter(([k])=>!!c[k]!==u[k]).map(([k,l])=>l+': '+yn(u[k]));edit(c,u,ch.length?{kind:'project',text:ch.join(', ')}:null,'Steps saved')},
+  res(f,c){const r=val(f,'r')||'pending',u={vResult:r};if(r==='verified'){u.type='verified';u.verifyStage='done'}else if(r==='rejected'&&!isVer(c))u.verifyStage='failed';edit(c,u,{kind:'project',text:'After meeting: '+VR[r][0]},r==='verified'?'Verified. Moved to the Verified tab':'Result saved')},
+  vtry(f,c){const r=val(f,'r'),nx=r==='success'?'':val(f,'next'),u={verifyTries:(c.verifyTries||0)+1,lastVerify:Date.now(),verifyStage:r==='success'?'done':r,nextVerify:nx};if(r==='success')u.type='verified';edit(c,u,{kind:'verify',result:r,method:val(f,'m'),note:val(f,'note'),next:nx},r==='success'?'Verified. Moved to the Verified tab':'Verification try saved')},
+  notes(f,c){const z=val(f,'zoom');if(bad(z))return;const tn={};f.querySelectorAll('[data-m]').forEach(x=>{const v=x.value.trim();if(v)tn[x.dataset.m]=v});edit(c,{zoomLink:z,tnotes:tn,upsell:val(f,'upsell'),meetNotes:val(f,'mnotes'),meetNext:val(f,'mnext'),notes:val(f,'notes')},null,'Notes saved')},
+  tnote(f,c){const m=val(f,'m'),n=val(f,'note');if(!m){toast('Choose your name');return}if(!n){toast('Write the note first');return}const tn={...(c.tnotes||{})};tn[m]=(tn[m]?tn[m]+'\n':'')+fmtD(today())+': '+n;edit(c,{tnotes:tn},{kind:'project',text:`${m} note: ${n}`},'Note saved')},
+  details(f,c){const d={name:val(f,'name'),clientNo:val(f,'clientNo').replace(/^#/,''),phone:val(f,'phone'),phone2:val(f,'phone2'),email:val(f,'email'),callTime:val(f,'callTime'),type:val(f,'type'),acct:val(f,'acct'),gmb:chk(f,'gmb'),website:chk(f,'website'),addrNeeded:chk(f,'addrNeeded')||!!val(f,'homeAddress'),homeAddress:val(f,'homeAddress'),officeNeeded:chk(f,'officeNeeded')||!!val(f,'officeAddress'),officeAddress:val(f,'officeAddress')};if(!d.name){toast('Enter a name');return}
+    if(d.type==='verified'&&c.type!=='verified')d.verifyStage='done';
+    if(c.id){edit(c,d,null,'Details saved');return}
+    if(!d.clientNo)d.clientNo=String(Math.max(0,...clients().map(x=>parseInt(x.clientNo)||0))+1);const id=uid();sel=id;run(()=>put('clients',id,{...d,status:'new',attempts:0,lastCall:0,nextFollow:'',verifyTries:0,notes:'',created:Date.now()}),'Client added')},
+  proj(f){const cid=f.dataset.c,pid=f.dataset.p,d={title:val(f,'title'),status:val(f,'status'),startDate:val(f,'start'),dueDate:val(f,'due'),url:val(f,'url'),notes:val(f,'notes')};if(!d.title)return;if(bad(d.url))return;const old=S.projects.get(pid);
+    if(old){if(d.status==='delivered'&&old.status!=='delivered'){d.deliveredDate=today();d.rounds=(old.rounds||0)+1}run(async()=>{await patch('projects',pid,d);if(d.status!==old.status)await ev(cid,{kind:'project',text:`Website “${d.title}”: ${PS[d.status][0]}`})},'Project saved')}
+    else run(async()=>{await put('projects',uid(),{...d,clientId:cid,rounds:0,deliveredDate:'',created:Date.now()});if(!S.clients.get(cid)?.website)await patch('clients',cid,{website:true});await ev(cid,{kind:'project',text:`Website project “${d.title}” added`})},'Project added')},
+  chg(f){const cid=f.dataset.c,pid=f.dataset.p,p=S.projects.get(pid),text=val(f,'text');if(!p||!text)return;run(async()=>{await put('changes',uid(),{projectId:pid,clientId:cid,text,due:val(f,'due'),done:false,requested:Date.now()});if(['delivered','done'].includes(p.status))await patch('projects',pid,{status:'changes'});await ev(cid,{kind:'project',text:'Change requested: '+text})},'Change request added')},
+  daily(f){const date=val(f,'date'),member=val(f,'member');if(!date||!member){toast('Choose the date and team member');return}const d={date,member,work:val(f,'work'),blockers:val(f,'blockers'),plan:val(f,'plan'),clientIds:[...ddSel],at:Date.now()};DN.forEach(([k])=>d[k]=Math.max(0,+val(f,k)||0));const id=dkey(date,member),old=f.dataset.id;
+    run(async()=>{if(old&&old!==id)await del('daily',old);await put('daily',id,d)},'Daily update saved')},
+  cal(f){const b=val(f,'booking');if(bad(b))return;run(()=>put('settings','calendar',{...(S.settings.get('calendar')||{}),email:val(f,'email'),tz:val(f,'tz'),booking:b}),'Calendar saved')},
+  restore(f){let o;try{o=JSON.parse(val(f,'json'))}catch(e){toast('That is not a valid backup');return}if(!o||typeof o!=='object'||!o.clients){toast('That is not a valid backup');return}
+    let n=0;run(async()=>{for(const col of COLS){const g=o[col]||{};for(const id of Object.keys(g)){const d={...g[id]};delete d.id;await put(col,id,d);n++}}},'Backup loaded');f.reset()},
+  team(f){const names=[...new Set(val(f,'names').split('\n').map(s=>s.trim()).filter(Boolean))].slice(0,30);if(!names.length){toast('Add at least one name');return}run(()=>put('settings','team',{names}),'Team saved')}
+};
+
+/* ---------- events ---------- */
+document.addEventListener('submit',e=>{const f=e.target,k=f.dataset.f;if(!k||!H[k])return;e.preventDefault();H[k](f,S.clients.get(f.dataset.c)||{})});
+document.addEventListener('click',e=>{if(e.target.closest('a'))return;const t=e.target.closest('button,[data-open],[data-close-drawer]');if(!t)return;const d=t.dataset;
+  if(t.classList.contains('dz')&&!d.sure){d.sure=1;d.old=t.textContent;t.textContent='Tap again to delete';setTimeout(()=>{if(t.isConnected&&d.sure){delete d.sure;t.textContent=d.old}},3000);return}
+  if(d.closeDrawer!==undefined){closeDrawer();return}
+  if(d.open!==undefined){if(d.open)openDrawer(d.open);return}
+  if(d.go){sel=d.go;closeDrawer();if(route==='manage'){renderEditor();rMList()}else location.hash='manage';return}
+  if(d.more){showAll[d.more]=!showAll[d.more];render();return}
+  if(d.vf){vf=d.vf;render();return}
+  if(d.sel){sel=d.sel;renderEditor();rMList();$('#medit').scrollIntoView({block:'start'});return}
+  if(t.id==='madd'){sel='new';renderEditor();rMList();return}
+  if(d.back!==undefined){sel=null;renderEditor();rMList();return}
+  const a=d.act;if(!a)return;
+  if(a==='delclient'){const id=d.c;sel=null;run(async()=>{for(const x of [...S.calls.values()].filter(x=>x.clientId===id))await del('calls',x.id);for(const p of projOf(id)){for(const x of [...S.changes.values()].filter(x=>x.projectId===p.id))await del('changes',x.id);await del('projects',p.id)}await del('clients',id)},'Client deleted');return}
+  if(a==='delproj'){const id=d.p;run(async()=>{for(const x of [...S.changes.values()].filter(x=>x.projectId===id))await del('changes',x.id);await del('projects',id)},'Project deleted');return}
+  if(a==='chdone'||a==='chundo'){const x=S.changes.get(d.x);if(x)run(async()=>{await patch('changes',x.id,{done:a==='chdone',doneAt:a==='chdone'?Date.now():0});if(a==='chdone')await ev(x.clientId,{kind:'project',text:'Change done: '+x.text})},a==='chdone'?'Change marked done':'Change reopened');return}
+  if(a==='chdel'){run(()=>del('changes',d.x),'Change deleted');return}
+  if(a==='delev'){run(()=>del('calls',d.id),'Entry deleted');return}
+  if(a==='deldaily'){run(()=>del('daily',d.id),'Daily update deleted');return}
+  if(a==='editdaily'){const x=S.daily.get(d.id);if(x){buildDaily($('#mdform'),x);$('#mdt').textContent='Edit daily update';$('#mdform').scrollIntoView({block:'start'})}return}
+  if(a==='newdaily'){buildDaily($('#mdform'),null);$('#mdt').textContent='Add a daily update';return}
+  if(a==='again'){route==='form-daily'?buildDaily($('#fp'),null):buildFormClient();return}
+  if(a==='copy'){navigator.clipboard.writeText(d.v).then(()=>toast('Link copied'),()=>toast('Copy was blocked. Select the link and copy it.'));return}
+  if(a==='sync'){syncCal(true);return}
+  if(a==='backup'){const o={};for(const col of COLS)o[col]=Object.fromEntries([...S[col]].map(([id,d])=>{const x={...d};delete x.id;return [id,x]}));navigator.clipboard.writeText(JSON.stringify(o)).then(()=>toast('Backup copied ('+S.clients.size+' clients)'),()=>toast('Copy was blocked by the browser'));return}
+  if(a==='signout'){if(sb)sb.auth.signOut().finally(()=>location.reload());return}
+  if(a==='import'){$('#file').click();return}
+  if(a==='csv'||a==='csvd')copyCsv(a==='csvd')});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.card')){openDrawer(e.target.dataset.open)}if(e.key==='Escape'&&drawerId)closeDrawer();if(e.key==='Enter'&&e.target.id==='ddf')e.preventDefault()});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='vq')render();else if(t.id==='mq')rMList();else if(t.id==='ddf')refreshDailyClients()});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.dd){t.checked?ddSel.add(t.dataset.dd):ddSel.delete(t.dataset.dd);return}
+  if(t.id==='drg'){dRange=t.value;render();return}if(t.id==='dmf'){dMember=t.value;render();return}
+  if(t.dataset.link!==undefined){linkEv(t.dataset.link,t.value);return}
+  if(t.id==='fcc'){fcClient=t.value;buildFc();return}if(t.name==='fct'){fcType=t.value;buildFc();return}
+  const f=t.closest('form[data-f="daily"]');if(f&&(t.name==='date'||t.name==='member')){const k=dkey(val(f,'date'),val(f,'member'));if(S.daily.has(k)&&k!==f.dataset.id){buildDaily(f.parentElement,S.daily.get(k));toast('Loaded the saved update for this person and date')}}});
+$('#ov').addEventListener('click',closeDrawer);
+window.addEventListener('hashchange',()=>{route=getRoute();layout();render();scrollTo(0,0)});
+
+function copyCsv(daily){const q=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};let rows;
+  if(daily)rows=[['Date','Team member'].concat(DN.map(x=>x[1]),['Work done','Clients','Blockers','Plan for tomorrow'])].concat([...S.daily.values()].sort((a,b)=>b.date.localeCompare(a.date)).map(x=>[x.date,x.member].concat(DN.map(([k])=>x[k]||0),[x.work,(x.clientIds||[]).map(id=>S.clients.get(id)?.name).filter(Boolean).join('; '),x.blockers,x.plan])));
+  else rows=[['Client no','Name','Phone','Phone 2','Email','Profile','Step','Call status','Zoom','Initial report sent','Initial link','Final expected','Promised by','Final arrived','Final link','Meeting','Meeting date','After meeting','Next step','Upsell notes','Notes']].concat(clients().sort(byName).map(c=>[c.clientNo,c.name,c.phone,c.phone2,c.email,isGmb(c)?vtype(c):'website only',stLabel(c),(ST[c.status]||ST.new)[0],c.zoomLink,yn(c.initialShared),c.initialLink,c.finalExpected,c.finalBy,yn(c.finalArrived),c.finalLink,c.meetStatus?MS[c.meetStatus][0]:'',c.meetDate,(VR[c.vResult]||VR.pending)[0],c.meetNext,c.upsell,c.notes]));
+  navigator.clipboard.writeText(rows.map(r=>r.map(q).join(',')).join('\n')).then(()=>toast('Copied. Paste into Excel or Sheets'),()=>toast('Copy was blocked by the browser'))}
+function csvParse(t){const R=[];let r=[],f='',Q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(Q){if(ch==='"'){if(t[i+1]==='"'){f+='"';i++}else Q=false}else f+=ch}else if(ch==='"')Q=true;else if(ch===','){r.push(f);f=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;r.push(f);R.push(r);r=[];f=''}else f+=ch}if(f||r.length){r.push(f);R.push(r)}return R.filter(x=>x.some(y=>y.trim()))}
+$('#file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const R=csvParse(await f.text());if(R.length<2){toast('No rows found in that file');return}
+  const h=R[0].map(x=>x.toLowerCase()),fi=re=>h.findIndex(x=>re.test(x)),iN=fi(/name/),iP=fi(/phone|number|mobile|cell/),iE=fi(/mail/),iT=fi(/type|verif/);if(iN<0){toast('The CSV needs a “name” column');return}
+  let n=0,no=Math.max(0,...clients().map(x=>parseInt(x.clientNo)||0));for(const r of R.slice(1)){const name=(r[iN]||'').trim();if(!name)continue;const tv=iT>=0?(r[iT]||'').trim():'';
+    try{await put('clients',uid(),{name,clientNo:String(++no),phone:iP>=0?(r[iP]||'').trim():'',email:iE>=0?(r[iE]||'').trim():'',type:/^(verified|yes|y|true|1)$/i.test(tv)?'verified':'unverified',gmb:true,notes:'',status:'new',attempts:0,lastCall:0,nextFollow:'',verifyTries:0,created:Date.now()});n++}catch(err){console.error(err)}}
+  toast(n+' client'+(n===1?'':'s')+' imported')});
+
+/* ---------- render ---------- */
+function tabCounts(){const set=(k,v)=>{const e=$(`#tabs a[data-t="${k}"] span`);if(e)e.textContent=v};const all=clients(),T=team(),t=today();
+  if(VIEWS.includes(route)){set('today',groups().filter(g=>g.hot).reduce((s,g)=>s+g.items.length,0)||'');set('verified',all.filter(isVer).length);set('unverified',all.filter(isUnv).length);set('websites',[...S.projects.values()].filter(p=>p.status!=='done').length);set('meetings',[...S.calevents.values()].filter(x=>new Date(x.end||x.start)>=new Date()).length||'');set('daily',T.filter(m=>[...S.daily.values()].some(x=>x.date===t&&x.member===m)).length+'/'+T.length)}
+  else if(MAN.includes(route)){set('manage',all.length);set('manage-meet',[...S.calevents.values()].filter(x=>!x.clientId&&new Date(x.end||x.start)>=new Date()).length||'');set('manage-daily',S.daily.size)}}
+function render(){note();tabCounts();const r=route;
+  if(r==='today')rToday();else if(r==='verified'||r==='unverified')rClients();else if(r==='websites')rWeb();else if(r==='daily')rDaily();else if(r==='meetings'||r==='manage-meet')rMeet();
+  else if(r==='manage'){rMList();if(Date.now()<edUntil||($('#medit')&&$('#medit').dataset.for!==String(sel??'')&&sel!=='new'))renderEditor();else rLive()}
+  else if(r==='manage-daily')rMDaily();else if(r==='form-client')refreshFcClients();else if(r==='form-daily')refreshDailyClients();
+  if(drawerId)rDrawer()}
+
+/* ---------- GOOGLE CALENDAR SYNC ---------- */
+const GC='Google Calendar',FREE=new Set(['gmail.com','yahoo.com','hotmail.com','outlook.com','icloud.com','aol.com','live.com','msn.com','me.com','protonmail.com']);
+let mcpNs=null,syncing=false,syncText='Checking the Google Calendar connection…';
+const fmtWhen=s=>{try{return new Date(s).toLocaleString(undefined,{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'})}catch(e){return s}};
+const meetWhen=c=>(c.meetStart?fmtWhen(c.meetStart):fmtD(c.meetDate)+(c.meetTime?' '+c.meetTime:''))+(c.meetDur?' · '+c.meetDur+' min':'');
+const calAcct=()=>(S.settings.get('calendar')||{}).email||'discoverymeetingcall@gmail.com';
+const calHome=()=>'https://calendar.google.com/calendar/r?authuser='+encodeURIComponent(calAcct());
+function setMeetUrl(c){const cal=S.settings.get('calendar')||{},p=new URLSearchParams({action:'TEMPLATE',text:'Discovery meeting call: '+(c.name||''),details:['Client desk ID: '+c.id,c.clientNo&&'Client no: #'+c.clientNo,c.phone&&'Phone: '+c.phone,c.phone2&&'Phone 2: '+c.phone2,c.zoomLink&&'Zoom: '+c.zoomLink].filter(Boolean).join('\n'),authuser:calAcct()});
+  if(cal.tz||myTz())p.set('ctz',cal.tz||myTz());if(c.email&&/@/.test(c.email))p.set('add',c.email);return 'https://calendar.google.com/calendar/render?'+p.toString()}
+function mailUrl(c){const first=String(c.name||'').split(/[\s,|-]+/)[0]||'there',body=`Hi ${first},\n\nThank you for taking the time to meet with us${c.lastMeet?' on '+fmtD(c.lastMeet):''}.\n\n${c.meetNext?'Next step: '+c.meetNext+'\n\n':''}Please let us know if you have any questions.\n\nBest regards`;
+  const p=new URLSearchParams({view:'cm',fs:'1',to:c.email||'',su:'Following up on our meeting',body,authuser:calAcct()});return 'https://mail.google.com/mail/?'+p.toString()}
+const mailBtn=c=>`<a class="zc mail" href="${esc(mailUrl(c))}" target="_blank" rel="noopener">${c.email?'Email client':'Write email'}</a>${c.email?`<button class="cp" data-act="copy" data-v="${esc(c.email)}">Copy email</button>`:''}`;
+const setMeetBtn=c=>`<a class="zc cal" href="${esc(setMeetUrl(c))}" target="_blank" rel="noopener">Set meeting in Discovery calendar</a>`;
+const bookingUrl=()=>{const u=(S.settings.get('calendar')||{}).booking;return okUrl(u)?u:''};
+const bookBtns=()=>bookingUrl()?`<a class="zc cal" href="${esc(bookingUrl())}" target="_blank" rel="noopener">Client booking page</a><button class="cp" data-act="copy" data-v="${esc(bookingUrl())}">Copy booking link</button>`:'';
+function meetBtns(c){if(c.meetStatus==='scheduled'&&c.calEventId)return `${okUrl(c.meetLink)?`<a class="zc" href="${esc(c.meetLink)}" target="_blank" rel="noopener">Join Google Meet</a>`:''}${okUrl(c.calHtml)?`<a class="zc cal" href="${esc(c.calHtml)}" target="_blank" rel="noopener">Open in Google Calendar</a>`:''}`;
+  if(c.meetStatus==='scheduled')return calBtn(c);return setMeetBtn(c)+bookBtns()}
+function setSync(t){syncText=t;const e=$('#syncst');if(e)e.textContent=t}
+const localIso=d=>iso(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes())+':00';
+function autoMatch(att,text){const tag=/Client desk ID:\s*([A-Za-z0-9_-]+)/.exec(text||'');if(tag&&S.clients.has(tag[1]))return tag[1];if(!att.length)return '';const cs=clients();
+  for(const c of cs){const em=[c.email,...(c.calEmails||[])].filter(Boolean).map(x=>String(x).toLowerCase());if(att.some(a=>em.includes(a)))return c.id}
+  for(const a of att){const dom=a.split('@')[1]||'';if(!dom||FREE.has(dom))continue;const base=dom.split('.')[0].replace(/[^a-z0-9]/g,'');if(base.length<5)continue;
+    const hit=cs.filter(c=>String(c.name||'').toLowerCase().replace(/[^a-z0-9]/g,'').includes(base));if(hit.length===1)return hit[0].id;
+    const act=hit.filter(c=>active(c)&&isVer(c));if(act.length===1)return act[0].id}
+  return ''}
+async function applyEv(id,x){const c=S.clients.get(x.clientId);if(!c)return;if(c.calEventId===id&&c.meetStart===x.start&&(c.meetEnd||'')===(x.end||''))return;
+  const s=new Date(x.start),e=x.end?new Date(x.end):null;if(isNaN(s)||s<new Date(Date.now()-86400000))return;const dur=e?Math.round((e-s)/60000):0;
+  const u={meetStatus:'scheduled',meetDate:iso(s),meetTime:pad(s.getHours())+':'+pad(s.getMinutes()),meetDur:dur,meetStart:x.start,meetEnd:x.end||'',meetLink:x.meet||'',calEventId:id,calHtml:x.html||''};
+  await patch('clients',c.id,u);await ev(c.id,{kind:'meeting',status:'scheduled',date:u.meetDate,time:u.meetTime,note:`Booked on Google Calendar · ${dur} min${x.summary?' · '+x.summary:''}`})}
+async function syncCal(manual){if(syncing)return;if(!mcpNs){setSync('Calendar sync needs the Google Calendar connector. Open this page in Claude with Google Calendar connected.');if(manual)toast('Google Calendar is not connected here');return}
+  if(!db&&mode!=='local'){if(manual)toast('Still loading. Try again in a moment.');return}
+  syncing=true;setSync('Reading Google Calendar…');
+  try{const now=new Date(),st=new Date(now.getTime()-86400000),en=new Date(now.getTime()+60*86400000),input={startTime:localIso(st),endTime:localIso(en),orderBy:'startTime',pageSize:250};
+    const r=await mcpNs.callTool(GC,'list_events',input);let p=r&&r.payload!==undefined?r.payload:r;if(typeof p==='string'){try{p=JSON.parse(p)}catch(e){p={}}}
+    if(p&&p.structuredContent)p=p.structuredContent;if(p&&Array.isArray(p.content)&&!p.events){try{p=JSON.parse(p.content.map(x=>x.text||'').join(''))}catch(e){}}
+    const evs=((p&&p.events)||[]).filter(e=>e&&e.id&&e.status!=='cancelled'&&e.start&&e.start.dateTime),seen=new Set();
+    for(const e of evs){seen.add(e.id);const att=(e.attendees||[]).filter(a=>!a.self&&!a.organizer).map(a=>String(a.email||'').toLowerCase()).filter(Boolean),old=S.calevents.get(e.id);
+      const doc={summary:String(e.summary||''),start:e.start.dateTime,end:(e.end&&e.end.dateTime)||'',attendees:att,meet:okUrl(e.conferenceUrl)?e.conferenceUrl:'',html:okUrl(e.htmlLink)?e.htmlLink:'',clientId:(old&&old.clientId)||autoMatch(att,String(e.summary||'')+' '+String(e.description||''))||'',syncedAt:Date.now()};
+      if(!old||old.start!==doc.start||old.end!==doc.end||old.summary!==doc.summary||old.clientId!==doc.clientId||old.meet!==doc.meet||JSON.stringify(old.attendees||[])!==JSON.stringify(att))await put('calevents',e.id,doc);
+      if(doc.clientId)await applyEv(e.id,doc)}
+    for(const [id,x] of [...S.calevents])if(!seen.has(id)&&new Date(x.start)>=st&&new Date(x.start)<=en)await del('calevents',id);
+    setSync(`Synced ${evs.length} meeting${evs.length===1?'':'s'} from Google Calendar · ${fmtT(Date.now())}`);if(manual)toast('Calendar synced')}
+  catch(err){console.error(err);setSync('Could not read Google Calendar ('+String(err&&(err.code||err.message)||'error')+'). Tap Sync now to try again.')}
+  finally{syncing=false}}
+function linkEv(id,cid){const x=S.calevents.get(id);if(!x)return;run(async()=>{await patch('calevents',id,{clientId:cid});if(cid){const c=S.clients.get(cid),em=(x.attendees||[])[0];if(c&&em){const ce=c.calEmails||[],u={};if(!c.email)u.email=em;if(!ce.includes(em))u.calEmails=ce.concat(em);if(Object.keys(u).length)await patch('clients',cid,u)}await applyEv(id,{...x,clientId:cid})}},cid?'Meeting linked. The client’s meeting is set.':'Link removed')}
+function rMeet(){const man=route==='manage-meet',now=new Date(),all=[...S.calevents.values()].sort((a,b)=>String(a.start).localeCompare(String(b.start)));setSync(syncText);
+  $('#bookrow').innerHTML=`<a class="zc cal" href="${esc(calHome())}" target="_blank" rel="noopener">Open Discovery calendar</a>`+bookBtns()+(man?'<button class="pri" data-act="sync">Sync now</button>':'')+'';
+  const CH=[['up','Upcoming',x=>new Date(x.end||x.start)>=now],['nolink','Not linked',x=>!x.clientId&&new Date(x.end||x.start)>=now],['past','Past',x=>new Date(x.end||x.start)<now]];
+  if(!CH.some(c=>c[0]===vf))vf='up';const fn=CH.find(c=>c[0]===vf)[2];
+  $('#chips').innerHTML=CH.map(([k,l,f])=>`<button data-vf="${k}" class="${vf===k?'on':''}">${l}<em>${all.filter(f).length}</em></button>`).join('');
+  const a=all.filter(fn);if(vf==='past')a.reverse();const opts=clients().sort(byName);
+  $('#mlist2').innerHTML=a.length?`<div class="grid">${a.map(x=>{const c=S.clients.get(x.clientId),s=new Date(x.start),dur=x.end?Math.round((new Date(x.end)-s)/60000):0;
+    return `<article class="card2"><div class="ch"><b>${esc(fmtWhen(x.start))}</b>${dur?`<span class="b s-fu">${dur} min</span>`:''}</div><p class="nx" style="margin-top:6px">${esc(x.summary||'Meeting')}</p>${(x.attendees||[]).length?`<p class="sm mu" style="margin:4px 0 0;overflow-wrap:anywhere">Guest: ${esc(x.attendees.join(', '))}</p>`:''}
+    <div style="margin-top:8px">${man?`<label class="sm" style="font-weight:700;display:block">Client<select data-link="${esc(x.id)}" style="margin-top:4px">${'<option value="">Not linked</option>'+opts.map(o=>`<option value="${esc(o.id)}"${o.id===x.clientId?' selected':''}>${esc(cname(o))}</option>`).join('')}</select></label>`:c?`<button class="cp" data-open="${esc(c.id)}">${esc(cname(c))}</button>`:'<span class="b s-cb">Not linked to a client</span>'}</div>
+    <div class="row" style="margin-top:8px">${okUrl(x.meet)?`<a class="zc" href="${esc(x.meet)}" target="_blank" rel="noopener">Join Google Meet</a>`:''}${okUrl(x.html)?`<a class="zc cal" href="${esc(x.html)}" target="_blank" rel="noopener">Open in Calendar</a>`:''}</div></article>`}).join('')}</div>`:`<p class="empty">${all.length?'No meetings here.':'No calendar meetings yet. They show here after the calendar syncs.'}</p>`}
+
+route=getRoute();layout();render();
+/* ---------- SUPABASE (when deployed outside Claude) ---------- */
+function loadScript(src){return new Promise((res,rej)=>{const x=document.createElement('script');x.src=src;x.onload=res;x.onerror=rej;document.head.appendChild(x)})}
+function sbDb(){const subs={},clean=o=>{for(const k of Object.keys(o))if(o[k]&&typeof o[k]==='object'&&o[k].__delete__===true)delete o[k];return o};
+  const up=async(col,id,data)=>{const {error}=await sb.from('docs').upsert({col,id,data,updated_at:new Date().toISOString()});if(error)throw error};
+  sb.channel('docs-all').on('postgres_changes',{event:'*',schema:'public',table:'docs'},p=>{const r=p.eventType==='DELETE'?p.old:p.new,g=r&&subs[r.col];if(!g)return;if(p.eventType==='DELETE')g.m.delete(r.id);else g.m.set(r.id,r.data||{});g.emit()}).subscribe();
+  return {doc:path=>{const i=path.indexOf('/'),col=path.slice(0,i),id=path.slice(i+1);return {
+      set:data=>up(col,id,clean({...data})),
+      update:async data=>{const {data:row,error}=await sb.from('docs').select('data').eq('col',col).eq('id',id).maybeSingle();if(error)throw error;await up(col,id,clean({...(row?row.data:{}),...data}))},
+      delete:async()=>{const {error}=await sb.from('docs').delete().eq('col',col).eq('id',id);if(error)throw error}}},
+    collection:col=>({onSnapshot:(cb,onErr)=>{const m=new Map(),emit=()=>cb({docs:[...m].map(([id,d])=>({id,data:()=>d}))});subs[col]={m,emit};
+      (async()=>{try{for(let from=0;;from+=1000){const {data,error}=await sb.from('docs').select('id,data').eq('col',col).range(from,from+999);if(error)throw error;data.forEach(r=>m.set(r.id,r.data||{}));if(data.length<1000)break}emit()}catch(e){onErr&&onErr(e)}})()}})}}
+async function startSb(){await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js');sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey);
+  const {data}=await sb.auth.getSession();if(data&&data.session)return sbDb();
+  $('#login').hidden=false;$('#lf').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,b=$('#lbtn');b.disabled=true;$('#lerr').textContent='';
+    const {error}=await sb.auth.signInWithPassword({email:f.elements.email.value.trim(),password:f.elements.password.value});b.disabled=false;if(error){$('#lerr').textContent='Sign in failed: '+error.message;return}location.reload()});return null}
+(async()=>{const timer=setTimeout(()=>{if(mode==='loading'){mode=db?'err':'local';render()}},10000);
+  let d=null;
+  if(SBMODE){try{d=await startSb()}catch(e){console.error(e)}if(!d){clearTimeout(timer);mode=$('#login').hidden?'err':'login';render();return}}
+  else{try{d=window.claude&&window.claude.use?await window.claude.use('db'):null}catch(err){}}
+  if(!d){clearTimeout(timer);mode='local';render();return}
+  db=d;let rt=null;const later=()=>{clearTimeout(rt);rt=setTimeout(render,40)};
+  const sub=col=>db.collection(col).onSnapshot(s=>{S[col].clear();s.docs.forEach(x=>S[col].set(x.id,{...x.data(),id:x.id}));if(col==='clients'){clearTimeout(timer);mode='live'}later()},err=>{console.error(err);if(col==='clients'){clearTimeout(timer);mode='err';render()}});
+  ['clients','calls','projects','changes','daily','settings','calevents'].forEach(sub);
+})();
+(async()=>{try{mcpNs=window.claude&&window.claude.use?await window.claude.use('mcp'):null}catch(e){mcpNs=null}
+  if(!mcpNs){setSync(SBMODE?'Automatic calendar sync runs only inside Claude. Meetings synced there show here too.':'Calendar sync needs the Google Calendar connector. Open this page in Claude with Google Calendar connected. Meetings already synced still show here.');return}
+  setTimeout(()=>syncCal(false),2500);setInterval(()=>syncCal(false),10*60*1000)})();
+}
+</script>
+</body></html>
