@@ -35,14 +35,14 @@ header{border-bottom:1px solid var(--line);background:var(--bg);position:sticky;
 h1{font-size:clamp(22px,3vw,30px);line-height:1.1;margin:0;font-weight:800;letter-spacing:-.02em}
 .sub{margin:2px 0 0;color:var(--mute);font-size:13px}
 #hacts{display:flex;gap:8px;flex-wrap:wrap}
-.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs{display:flex;gap:8px;padding-bottom:2px;overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
-.tabs a{flex:none;padding:10px 12px;font-weight:700;font-size:14px;color:var(--mute);text-decoration:none;border-bottom:3px solid transparent;white-space:nowrap}
+.tabs a{flex:none;padding:12px 14px;font-weight:700;font-size:14px;color:var(--mute);text-decoration:none;border-bottom:3px solid transparent;white-space:nowrap}
 .tabs a.on{color:var(--ink);border-color:var(--ink)}
 .tabs a span{margin-left:6px;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--line);color:var(--ink)}
 .tabs a span:empty{display:none}
 .tabs a[data-t=today] span{background:var(--y);color:#101418}
-#note{margin:10px auto 0;padding:8px 12px;border-radius:10px;background:var(--soft);font-size:13px}
+#note{margin:14px auto 0;padding:8px 12px;border-radius:10px;background:var(--soft);font-size:13px}
 #note:empty{display:none}
 </style>
 <header>
@@ -52,7 +52,7 @@ h1{font-size:clamp(22px,3vw,30px);line-height:1.1;margin:0;font-weight:800;lette
 <div class="wrap"><div id="note">Loading clients…</div></div>
 
 <style>
-main{padding:16px 0 64px}
+main.wrap{padding-top:28px;padding-bottom:64px}
 .h3{font-size:16px;margin:20px 0 8px}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
 .bar input[type=search]{flex:1 1 220px;width:auto}
@@ -61,7 +61,7 @@ main{padding:16px 0 64px}
 .chips button{flex:none;border-radius:99px;min-height:36px;font-size:13px;padding:0 12px;white-space:nowrap}
 .chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chips em{font-style:normal;margin-left:6px;font-weight:800}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:16px}
 .card{border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;background:var(--bg);display:flex;flex-direction:column;gap:8px}
 .card:hover{border-color:var(--mute)}
 .ch{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
@@ -75,12 +75,12 @@ main{padding:16px 0 64px}
 .vst .cur,.sn.cur{background:var(--y);color:#101418;border-color:var(--y)}
 .prog{height:8px;background:var(--line);border-radius:99px}
 .prog i{display:block;height:100%;background:light-dark(#16a34a,#86efac);border-radius:99px}
-.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:16px}
-.hero div{background:var(--soft);border-radius:12px;padding:10px 14px}
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px;margin-bottom:24px}
+.hero div{background:var(--soft);border-radius:12px;padding:14px 16px}
 .hero b{display:block;font-size:22px;line-height:1.1}
 .hero span{font-size:12px;color:var(--mute)}
 .hero .y{background:var(--y);color:#101418}.hero .y span{color:#3a3a2a}
-.groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px;align-items:start}
+.groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px;align-items:start}
 .grp{border:1px solid var(--line);border-radius:14px;padding:4px 14px 8px}
 .grp.hot{box-shadow:inset 4px 0 0 var(--y)}
 .grp h3{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px;margin:10px 0 2px}
@@ -582,11 +582,13 @@ function mailUrl(c){const first=String(c.name||'').split(/[\s,|-]+/)[0]||'there'
   const p=new URLSearchParams({view:'cm',fs:'1',to:c.email||'',su:'Following up on our meeting',body,authuser:calAcct()});return 'https://mail.google.com/mail/?'+p.toString()}
 const mailBtn=c=>`<a class="zc mail" href="${esc(mailUrl(c))}" target="_blank" rel="noopener">${c.email?'Email client':'Write email'}</a>${c.email?`<button class="cp" data-act="copy" data-v="${esc(c.email)}">Copy email</button>`:''}`;
 const setMeetBtn=c=>`<a class="zc cal" href="${esc(setMeetUrl(c))}" target="_blank" rel="noopener">Set meeting in Discovery calendar</a>`;
-const bookingUrl=()=>{const u=(S.settings.get('calendar')||{}).booking;return okUrl(u)?u:''};
+const BOOK_DEFAULT='https://calendar.google.com/calendar/u/0/appointments/schedules/AcZssZ0UcHd9-34Tj8SdoyYMD5WVszPa60-fZ58b68BITFF_herXwqwyXwWKcUwUeK682dqEAOCmFwSu?gv=true';
+const bookingUrl=()=>{const u=(S.settings.get('calendar')||{}).booking;return okUrl(u)?u:BOOK_DEFAULT};
+const calLinkBtn=()=>`<a class="zc cal" href="${esc(bookingUrl())}" target="_blank" rel="noopener" title="Open the booking calendar">${esc(bookingName())}</a>`;
 const bookingName=()=>(S.settings.get('calendar')||{}).bookingName||'AMZ - New Lead Acquisition (Exclusive Mortgage Marketing Agency)';
 const bookBtns=()=>bookingUrl()?`<a class="zc cal" href="${esc(bookingUrl())}" target="_blank" rel="noopener" title="Open the booking page">${esc(bookingName())}</a><button class="cp" data-act="copy" data-v="${esc(bookingUrl())}">Copy booking link</button>`:'';
-function meetBtns(c){if(c.meetStatus==='scheduled'&&c.calEventId)return `${okUrl(c.meetLink)?`<a class="zc" href="${esc(c.meetLink)}" target="_blank" rel="noopener">Join Google Meet</a>`:''}${okUrl(c.calHtml)?`<a class="zc cal" href="${esc(inCalAcct(c.calHtml))}" target="_blank" rel="noopener">Open in Google Calendar</a>`:''}`;
-  if(c.meetStatus==='scheduled')return calBtn(c);return setMeetBtn(c)+bookBtns()}
+function meetBtns(c){if(c.meetStatus==='scheduled'&&c.calEventId)return `${okUrl(c.meetLink)?`<a class="zc" href="${esc(c.meetLink)}" target="_blank" rel="noopener">Join Google Meet</a>`:''}${calLinkBtn()}`;
+  if(c.meetStatus==='scheduled')return calLinkBtn();return bookBtns()}
 function setSync(t){syncText=t;const e=$('#syncst');if(e)e.textContent=t}
 const localIso=d=>iso(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes())+':00';
 function autoMatch(att,text){const tag=/Client desk ID:\s*([A-Za-z0-9_-]+)/.exec(text||'');if(tag&&S.clients.has(tag[1]))return tag[1];if(!att.length)return '';const cs=clients();
@@ -616,7 +618,7 @@ async function syncCal(manual){if(syncing)return;if(!mcpNs){setSync('Calendar sy
   finally{syncing=false}}
 function linkEv(id,cid){const x=S.calevents.get(id);if(!x)return;run(async()=>{await patch('calevents',id,{clientId:cid});if(cid){const c=S.clients.get(cid),em=(x.attendees||[])[0];if(c&&em){const ce=c.calEmails||[],u={};if(!c.email)u.email=em;if(!ce.includes(em))u.calEmails=ce.concat(em);if(Object.keys(u).length)await patch('clients',cid,u)}await applyEv(id,{...x,clientId:cid})}},cid?'Meeting linked. The client’s meeting is set.':'Link removed')}
 function rMeet(){const man=route==='manage-meet',now=new Date(),all=[...S.calevents.values()].sort((a,b)=>String(a.start).localeCompare(String(b.start)));setSync(syncText);
-  $('#bookrow').innerHTML=`<a class="zc cal" href="${esc(calHome())}" target="_blank" rel="noopener">Open Discovery calendar</a>`+bookBtns()+(man?'<button class="pri" data-act="sync">Sync now</button>':'')+'';
+  $('#bookrow').innerHTML=bookBtns()+(man?'<button class="pri" data-act="sync">Sync now</button>':'')+'';
   const CH=[['up','Upcoming',x=>new Date(x.end||x.start)>=now],['nolink','Not linked',x=>!x.clientId&&new Date(x.end||x.start)>=now],['past','Past',x=>new Date(x.end||x.start)<now]];
   if(!CH.some(c=>c[0]===vf))vf='up';const fn=CH.find(c=>c[0]===vf)[2];
   $('#chips').innerHTML=CH.map(([k,l,f])=>`<button data-vf="${k}" class="${vf===k?'on':''}">${l}<em>${all.filter(f).length}</em></button>`).join('');
@@ -624,7 +626,7 @@ function rMeet(){const man=route==='manage-meet',now=new Date(),all=[...S.caleve
   $('#mlist2').innerHTML=a.length?`<div class="grid">${a.map(x=>{const c=S.clients.get(x.clientId),s=new Date(x.start),dur=x.end?Math.round((new Date(x.end)-s)/60000):0;
     return `<article class="card2"><div class="ch"><b>${esc(fmtWhen(x.start))}</b>${dur?`<span class="b s-fu">${dur} min</span>`:''}</div><p class="nx" style="margin-top:6px">${esc(x.summary||'Meeting')}</p>${(x.attendees||[]).length?`<p class="sm mu" style="margin:4px 0 0;overflow-wrap:anywhere">Guest: ${esc(x.attendees.join(', '))}</p>`:''}
     <div style="margin-top:8px">${man?`<label class="sm" style="font-weight:700;display:block">Client<select data-link="${esc(x.id)}" style="margin-top:4px">${'<option value="">Not linked</option>'+opts.map(o=>`<option value="${esc(o.id)}"${o.id===x.clientId?' selected':''}>${esc(cname(o))}</option>`).join('')}</select></label>`:c?`<button class="cp" data-open="${esc(c.id)}">${esc(cname(c))}</button>`:'<span class="b s-cb">Not linked to a client</span>'}</div>
-    <div class="row" style="margin-top:8px">${okUrl(x.meet)?`<a class="zc" href="${esc(x.meet)}" target="_blank" rel="noopener">Join Google Meet</a>`:''}${okUrl(x.html)?`<a class="zc cal" href="${esc(inCalAcct(x.html))}" target="_blank" rel="noopener">Open in Calendar</a>`:''}</div></article>`}).join('')}</div>`:`<p class="empty">${all.length?'No meetings here.':'No calendar meetings yet. They show here after the calendar syncs.'}</p>`}
+    <div class="row" style="margin-top:8px">${okUrl(x.meet)?`<a class="zc" href="${esc(x.meet)}" target="_blank" rel="noopener">Join Google Meet</a>`:''}${calLinkBtn()}</div></article>`}).join('')}</div>`:`<p class="empty">${all.length?'No meetings here.':'No calendar meetings yet. They show here after the calendar syncs.'}</p>`}
 
 route=getRoute();layout();render();
 /* ---------- SUPABASE (when deployed outside Claude) ---------- */
