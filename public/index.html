@@ -574,8 +574,8 @@ let mcpNs=null,syncing=false,syncText='Checking the Google Calendar connectionâ€
 const fmtWhen=s=>{try{return new Date(s).toLocaleString(undefined,{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'})}catch(e){return s}};
 const meetWhen=c=>(c.meetStart?fmtWhen(c.meetStart):fmtD(c.meetDate)+(c.meetTime?' '+c.meetTime:''))+(c.meetDur?' Â· '+c.meetDur+' min':'');
 const calAcct=()=>(S.settings.get('calendar')||{}).email||'discoverymeetingcall@gmail.com';
-const inCalAcct=u=>okUrl(u)?u+(u.includes('?')?'&':'?')+'authuser='+encodeURIComponent(calAcct()):'';
-const calHome=()=>'https://calendar.google.com/calendar/r?authuser='+encodeURIComponent(calAcct());
+const inCalAcct=u=>{if(!okUrl(u))return '';const m=/[?&]eid=([^&#]+)/.exec(u);return m?'https://calendar.google.com/calendar/u/'+encodeURIComponent(calAcct())+'/r/eventedit/'+m[1]:u+(u.includes('?')?'&':'?')+'authuser='+encodeURIComponent(calAcct())};
+const calHome=()=>'https://calendar.google.com/calendar/u/'+encodeURIComponent(calAcct())+'/r';
 function setMeetUrl(c){const cal=S.settings.get('calendar')||{},p=new URLSearchParams({action:'TEMPLATE',text:'Discovery meeting call: '+(c.name||''),details:['Client desk ID: '+c.id,c.clientNo&&'Client no: #'+c.clientNo,c.phone&&'Phone: '+c.phone,c.phone2&&'Phone 2: '+c.phone2,c.zoomLink&&'Zoom: '+c.zoomLink].filter(Boolean).join('\n'),authuser:calAcct()});
   if(cal.tz||myTz())p.set('ctz',cal.tz||myTz());if(c.email&&/@/.test(c.email))p.set('add',c.email);return 'https://calendar.google.com/calendar/render?'+p.toString()}
 function mailUrl(c){const first=String(c.name||'').split(/[\s,|-]+/)[0]||'there',body=`Hi ${first},\n\nThank you for taking the time to meet with us${c.lastMeet?' on '+fmtD(c.lastMeet):''}.\n\n${c.meetNext?'Next step: '+c.meetNext+'\n\n':''}Please let us know if you have any questions.\n\nBest regards`;
