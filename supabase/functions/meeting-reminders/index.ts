@@ -30,7 +30,11 @@ const meetAt = (c: any, tz: string): number | null => {
 // deno-lint-ignore no-explicit-any
 const isVer = (c: any) => c.gmb !== false && c.type === "verified";
 // deno-lint-ignore no-explicit-any
-export const purposeOf = (c: any) => c.meetPurpose || (c.gmb === false ? "Website meeting" : isVer(c) ? (c.finalArrived ? "Final report review meeting" : "Report meeting") : "Profile verification meeting");
+const guessPurpose = (s: string) => { const x = String(s || "").toLowerCase(); return /web ?site|site|domain|landing/.test(x) ? "Website" : /verif|gmb|google (business )?profile|video/.test(x) ? "Google profile verification" : /upsell|offer|package|upgrade/.test(x) ? "Upsell" : /report/.test(x) ? "Report review" : ""; };
+// deno-lint-ignore no-explicit-any
+export const purposeOf = (c: any) => c.meetPurpose || guessPurpose(c.meetAgenda) || guessPurpose(c.meetNext) || (c.gmb === false ? "Website meeting" : isVer(c) ? (c.finalArrived ? "Final report review meeting" : "Report meeting") : "Profile verification meeting");
+// deno-lint-ignore no-explicit-any
+const agendaShort = (c: any) => { const s = String(c.meetAgenda || c.meetNext || "").replace(/\s+/g, " ").trim(); return s.length > 110 ? s.slice(0, 107) + "…" : s; };
 
 async function secret(name: string) {
   const { data } = await sb.from("app_secrets").select("value").eq("name", name).maybeSingle();
@@ -90,10 +94,11 @@ Deno.serve(async (req) => {
     if (done) continue;
     const c = x.c, mins = Math.max(1, Math.round((x.at! - now) / 60000));
     const time = new Intl.DateTimeFormat("en-US", { timeZone: tz, hour: "numeric", minute: "2-digit" }).format(new Date(x.at!));
-    const who = [c.clientName, c.phone].filter(Boolean).join(" · ");
+    const biz = c.clientName && c.name ? `${c.clientNo ? "#" + c.clientNo + " " : ""}${c.name}` : "";
+    const ag = agendaShort(c);
     const payload = {
-      title: `Meeting in ${mins} min: ${c.clientNo ? "#" + c.clientNo + " " : ""}${c.name || "Client"}`,
-      body: `${purposeOf(c)} · ${time}${c.meetDur ? " · " + c.meetDur + " min" : ""}${who ? "\n" + who : ""}`,
+      title: `Meeting in ${mins} min: ${c.clientName || c.name || "Client"}`,
+      body: `Purpose: ${purposeOf(c)} · ${time}${c.meetDur ? " · " + c.meetDur + " min" : ""}${ag ? "\n" + ag : ""}${biz ? "\n" + biz : ""}`,
       tag: `meet-${key}`, url: `/#remind-${x.id}`, meet: c.meetLink || "",
     };
     sent += await send(subs, payload);
