@@ -574,6 +574,7 @@ let mcpNs=null,syncing=false,syncText='Checking the Google Calendar connectionâ€
 const fmtWhen=s=>{try{return new Date(s).toLocaleString(undefined,{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'})}catch(e){return s}};
 const meetWhen=c=>(c.meetStart?fmtWhen(c.meetStart):fmtD(c.meetDate)+(c.meetTime?' '+c.meetTime:''))+(c.meetDur?' Â· '+c.meetDur+' min':'');
 const calAcct=()=>(S.settings.get('calendar')||{}).email||'discoverymeetingcall@gmail.com';
+const inCalAcct=u=>okUrl(u)?u+(u.includes('?')?'&':'?')+'authuser='+encodeURIComponent(calAcct()):'';
 const calHome=()=>'https://calendar.google.com/calendar/r?authuser='+encodeURIComponent(calAcct());
 function setMeetUrl(c){const cal=S.settings.get('calendar')||{},p=new URLSearchParams({action:'TEMPLATE',text:'Discovery meeting call: '+(c.name||''),details:['Client desk ID: '+c.id,c.clientNo&&'Client no: #'+c.clientNo,c.phone&&'Phone: '+c.phone,c.phone2&&'Phone 2: '+c.phone2,c.zoomLink&&'Zoom: '+c.zoomLink].filter(Boolean).join('\n'),authuser:calAcct()});
   if(cal.tz||myTz())p.set('ctz',cal.tz||myTz());if(c.email&&/@/.test(c.email))p.set('add',c.email);return 'https://calendar.google.com/calendar/render?'+p.toString()}
@@ -583,7 +584,7 @@ const mailBtn=c=>`<a class="zc mail" href="${esc(mailUrl(c))}" target="_blank" r
 const setMeetBtn=c=>`<a class="zc cal" href="${esc(setMeetUrl(c))}" target="_blank" rel="noopener">Set meeting in Discovery calendar</a>`;
 const bookingUrl=()=>{const u=(S.settings.get('calendar')||{}).booking;return okUrl(u)?u:''};
 const bookBtns=()=>bookingUrl()?`<a class="zc cal" href="${esc(bookingUrl())}" target="_blank" rel="noopener">Book on Discovery calendar</a><button class="cp" data-act="copy" data-v="${esc(bookingUrl())}">Copy booking link</button>`:'';
-function meetBtns(c){if(c.meetStatus==='scheduled'&&c.calEventId)return `${okUrl(c.meetLink)?`<a class="zc" href="${esc(c.meetLink)}" target="_blank" rel="noopener">Join Google Meet</a>`:''}${okUrl(c.calHtml)?`<a class="zc cal" href="${esc(c.calHtml)}" target="_blank" rel="noopener">Open in Google Calendar</a>`:''}`;
+function meetBtns(c){if(c.meetStatus==='scheduled'&&c.calEventId)return `${okUrl(c.meetLink)?`<a class="zc" href="${esc(c.meetLink)}" target="_blank" rel="noopener">Join Google Meet</a>`:''}${okUrl(c.calHtml)?`<a class="zc cal" href="${esc(inCalAcct(c.calHtml))}" target="_blank" rel="noopener">Open in Google Calendar</a>`:''}`;
   if(c.meetStatus==='scheduled')return calBtn(c);return setMeetBtn(c)+bookBtns()}
 function setSync(t){syncText=t;const e=$('#syncst');if(e)e.textContent=t}
 const localIso=d=>iso(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes())+':00';
@@ -622,7 +623,7 @@ function rMeet(){const man=route==='manage-meet',now=new Date(),all=[...S.caleve
   $('#mlist2').innerHTML=a.length?`<div class="grid">${a.map(x=>{const c=S.clients.get(x.clientId),s=new Date(x.start),dur=x.end?Math.round((new Date(x.end)-s)/60000):0;
     return `<article class="card2"><div class="ch"><b>${esc(fmtWhen(x.start))}</b>${dur?`<span class="b s-fu">${dur} min</span>`:''}</div><p class="nx" style="margin-top:6px">${esc(x.summary||'Meeting')}</p>${(x.attendees||[]).length?`<p class="sm mu" style="margin:4px 0 0;overflow-wrap:anywhere">Guest: ${esc(x.attendees.join(', '))}</p>`:''}
     <div style="margin-top:8px">${man?`<label class="sm" style="font-weight:700;display:block">Client<select data-link="${esc(x.id)}" style="margin-top:4px">${'<option value="">Not linked</option>'+opts.map(o=>`<option value="${esc(o.id)}"${o.id===x.clientId?' selected':''}>${esc(cname(o))}</option>`).join('')}</select></label>`:c?`<button class="cp" data-open="${esc(c.id)}">${esc(cname(c))}</button>`:'<span class="b s-cb">Not linked to a client</span>'}</div>
-    <div class="row" style="margin-top:8px">${okUrl(x.meet)?`<a class="zc" href="${esc(x.meet)}" target="_blank" rel="noopener">Join Google Meet</a>`:''}${okUrl(x.html)?`<a class="zc cal" href="${esc(x.html)}" target="_blank" rel="noopener">Open in Calendar</a>`:''}</div></article>`}).join('')}</div>`:`<p class="empty">${all.length?'No meetings here.':'No calendar meetings yet. They show here after the calendar syncs.'}</p>`}
+    <div class="row" style="margin-top:8px">${okUrl(x.meet)?`<a class="zc" href="${esc(x.meet)}" target="_blank" rel="noopener">Join Google Meet</a>`:''}${okUrl(x.html)?`<a class="zc cal" href="${esc(inCalAcct(x.html))}" target="_blank" rel="noopener">Open in Calendar</a>`:''}</div></article>`}).join('')}</div>`:`<p class="empty">${all.length?'No meetings here.':'No calendar meetings yet. They show here after the calendar syncs.'}</p>`}
 
 route=getRoute();layout();render();
 /* ---------- SUPABASE (when deployed outside Claude) ---------- */
