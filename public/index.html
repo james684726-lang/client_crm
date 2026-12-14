@@ -247,7 +247,7 @@ function calUrl(c){if(c.meetStatus!=='scheduled'||!c.meetDate)return '';const ca
   if(c.meetTime){const [h,m]=c.meetTime.split(':').map(Number),e=new Date(2000,0,1,h,m+30),ed=e.getDate()!==1?addDays(c.meetDate,1).replace(/-/g,''):d;dates=`${d}T${pad(h)}${pad(m)}00/${ed}T${pad(e.getHours())}${pad(e.getMinutes())}00`}
   else dates=`${d}/${addDays(c.meetDate,1).replace(/-/g,'')}`;
   const p=new URLSearchParams({action:'TEMPLATE',text:'Client meeting: '+(c.name||''),dates,details:[c.clientNo&&'Client no: #'+c.clientNo,c.phone&&'Phone: '+c.phone,c.phone2&&'Phone 2: '+c.phone2,c.zoomLink&&'Zoom: '+c.zoomLink,c.meetNext&&'Next step: '+c.meetNext,'Added from Client desk'].filter(Boolean).join('\n')});
-  if(cal.tz||myTz())p.set('ctz',cal.tz||myTz());if(cal.email)p.set('authuser',cal.email);return 'https://calendar.google.com/calendar/render?'+p.toString()}
+  if(cal.tz||myTz())p.set('ctz',cal.tz||myTz());if(cal.email)p.set('authuser',cal.email);p.delete('action');p.delete('authuser');return 'https://calendar.google.com/calendar/u/'+encodeURIComponent(calAcct())+'/r/eventedit?'+p.toString()}
 const calBtn=c=>{const u=calUrl(c);return u?`<a class="zc cal" href="${esc(u)}" target="_blank" rel="noopener">Add to Google Calendar</a>`:''};
 const bdg=(m,k,d)=>{const v=m[k]||m[d];return `<span class="b ${v[1]}">${esc(v[0])}</span>`};
 
@@ -577,7 +577,7 @@ const calAcct=()=>(S.settings.get('calendar')||{}).email||'discoverymeetingcall@
 const inCalAcct=u=>{if(!okUrl(u))return '';const m=/[?&]eid=([^&#]+)/.exec(u);return m?'https://calendar.google.com/calendar/u/'+encodeURIComponent(calAcct())+'/r/eventedit/'+m[1]:u+(u.includes('?')?'&':'?')+'authuser='+encodeURIComponent(calAcct())};
 const calHome=()=>'https://calendar.google.com/calendar/u/'+encodeURIComponent(calAcct())+'/r';
 function setMeetUrl(c){const cal=S.settings.get('calendar')||{},p=new URLSearchParams({action:'TEMPLATE',text:'Discovery meeting call: '+(c.name||''),details:['Client desk ID: '+c.id,c.clientNo&&'Client no: #'+c.clientNo,c.phone&&'Phone: '+c.phone,c.phone2&&'Phone 2: '+c.phone2,c.zoomLink&&'Zoom: '+c.zoomLink].filter(Boolean).join('\n'),authuser:calAcct()});
-  if(cal.tz||myTz())p.set('ctz',cal.tz||myTz());if(c.email&&/@/.test(c.email))p.set('add',c.email);return 'https://calendar.google.com/calendar/render?'+p.toString()}
+  if(cal.tz||myTz())p.set('ctz',cal.tz||myTz());if(c.email&&/@/.test(c.email))p.set('add',c.email);p.delete('action');p.delete('authuser');return 'https://calendar.google.com/calendar/u/'+encodeURIComponent(calAcct())+'/r/eventedit?'+p.toString()}
 function mailUrl(c){const first=String(c.name||'').split(/[\s,|-]+/)[0]||'there',body=`Hi ${first},\n\nThank you for taking the time to meet with us${c.lastMeet?' on '+fmtD(c.lastMeet):''}.\n\n${c.meetNext?'Next step: '+c.meetNext+'\n\n':''}Please let us know if you have any questions.\n\nBest regards`;
   const p=new URLSearchParams({view:'cm',fs:'1',to:c.email||'',su:'Following up on our meeting',body,authuser:calAcct()});return 'https://mail.google.com/mail/?'+p.toString()}
 const mailBtn=c=>`<a class="zc mail" href="${esc(mailUrl(c))}" target="_blank" rel="noopener">${c.email?'Email client':'Write email'}</a>${c.email?`<button class="cp" data-act="copy" data-v="${esc(c.email)}">Copy email</button>`:''}`;
