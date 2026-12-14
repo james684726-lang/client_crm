@@ -18,9 +18,9 @@ a{color:var(--link)}
 .btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:0 14px;min-height:40px;font-weight:700;font-size:14px;color:var(--ink);background:var(--bg);white-space:nowrap}
 .btn.pri{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
 .b{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap;flex:none}
-.zc{display:inline-flex;align-items:center;min-height:34px;padding:0 12px;border-radius:99px;background:light-dark(#dbeafe,#14284a);color:light-dark(#1e40af,#93c5fd);font-weight:800;font-size:13px;text-decoration:none;white-space:nowrap}
+.zc{display:inline-flex;align-items:center;min-height:34px;padding:4px 12px;border-radius:18px;background:light-dark(#dbeafe,#14284a);color:light-dark(#1e40af,#93c5fd);font-weight:800;font-size:13px;line-height:1.3;text-align:left;text-decoration:none;white-space:normal;overflow-wrap:anywhere}
 .zc.mail{background:light-dark(#fce7f3,#3a1229);color:light-dark(#9d174d,#f9a8d4)}
-.zc::before{content:"";width:8px;height:8px;border-radius:99px;background:currentColor;margin-right:6px}
+.zc::before{content:"";flex:none;width:8px;height:8px;border-radius:99px;background:currentColor;margin-right:6px}
 .cp{min-height:34px;font-size:13px;padding:0 12px;border-radius:99px}
 .site{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}.site span{flex:1 1 100%;font-size:13px;color:var(--link);overflow-wrap:anywhere}
 .mu{color:var(--mute)}.sm{font-size:13px}.late{color:var(--red);font-weight:700}
@@ -583,7 +583,8 @@ function mailUrl(c){const first=String(c.name||'').split(/[\s,|-]+/)[0]||'there'
 const mailBtn=c=>`<a class="zc mail" href="${esc(mailUrl(c))}" target="_blank" rel="noopener">${c.email?'Email client':'Write email'}</a>${c.email?`<button class="cp" data-act="copy" data-v="${esc(c.email)}">Copy email</button>`:''}`;
 const setMeetBtn=c=>`<a class="zc cal" href="${esc(setMeetUrl(c))}" target="_blank" rel="noopener">Set meeting in Discovery calendar</a>`;
 const bookingUrl=()=>{const u=(S.settings.get('calendar')||{}).booking;return okUrl(u)?u:''};
-const bookBtns=()=>bookingUrl()?`<a class="zc cal" href="${esc(bookingUrl())}" target="_blank" rel="noopener">Book on Discovery calendar</a><button class="cp" data-act="copy" data-v="${esc(bookingUrl())}">Copy booking link</button>`:'';
+const bookingName=()=>(S.settings.get('calendar')||{}).bookingName||'AMZ - New Lead Acquisition (Exclusive Mortgage Marketing Agency)';
+const bookBtns=()=>bookingUrl()?`<a class="zc cal" href="${esc(bookingUrl())}" target="_blank" rel="noopener" title="Open the booking page">${esc(bookingName())}</a><button class="cp" data-act="copy" data-v="${esc(bookingUrl())}">Copy booking link</button>`:'';
 function meetBtns(c){if(c.meetStatus==='scheduled'&&c.calEventId)return `${okUrl(c.meetLink)?`<a class="zc" href="${esc(c.meetLink)}" target="_blank" rel="noopener">Join Google Meet</a>`:''}${okUrl(c.calHtml)?`<a class="zc cal" href="${esc(inCalAcct(c.calHtml))}" target="_blank" rel="noopener">Open in Google Calendar</a>`:''}`;
   if(c.meetStatus==='scheduled')return calBtn(c);return setMeetBtn(c)+bookBtns()}
 function setSync(t){syncText=t;const e=$('#syncst');if(e)e.textContent=t}
