@@ -318,7 +318,7 @@ function layout(){const r=route,isF=FORMS.includes(r),isM=MAN.includes(r);
   if(r==='manage-daily')buildDaily($('#mdform'),null);
   if(r==='form-daily')buildDaily($('#fp'),null);
   if(r==='form-client')buildFormClient();
-  closeDrawer()}
+  if(!(history.state&&history.state.drawer))hideDrawer()}
 
 /* ---------- TODAY ---------- */
 function groups(){const t=today(),soon=addDays(t,3),cs=clients().filter(active),G=[];const add=(k,hot,title,why,items)=>G.push({k,hot,title,why,items});
@@ -389,9 +389,16 @@ function histHtml(c,canDel){const h=[...S.calls.values()].filter(x=>x.clientId==
   return h.length?`<ul class="hist">${h.map(x=>`<li class="${evCls(x)}"><div><time>${esc(fmtT(x.at))}</time>${evHtml(x)}</div>${canDel&&x.kind!=='daily'?`<button class="danger dz" data-act="delev" data-id="${esc(x.id)}">Delete</button>`:''}</li>`).join('')}</ul>`:'<p class="hint">Nothing saved yet.</p>'}
 
 /* ---------- DRAWER (view only) ---------- */
-function openDrawer(id){drawerId=id;rDrawer()}
-function closeDrawer(){drawerId=null;$('#drawer').classList.remove('open');$('#ov').hidden=true}
-function rDrawer(){const c=S.clients.get(drawerId),d=$('#drawer');if(!c){closeDrawer();return}const R=c.reps||{};let steps='';
+const HS=()=>history.state||{};
+function openDrawer(id){try{if(HS().drawer&&HS().drawer!==id)history.replaceState({...HS(),drawer:id},'');else if(!HS().drawer)history.pushState({sel:HS().sel,drawer:id},'')}catch(e){}drawerId=id;rDrawer()}
+function hideDrawer(){drawerId=null;$('#drawer').classList.remove('open');$('#ov').hidden=true}
+function closeDrawer(){if(HS().drawer){history.back();return}hideDrawer()}
+function setSel(id){if(id&&HS().sel!==id){if(HS().sel)history.replaceState({sel:id},'');else history.pushState({sel:id},'')}sel=id}
+function backSel(){if(HS().sel){history.back();return}sel=null;renderEditor();rMList()}
+let goSel=null;
+window.addEventListener('popstate',()=>{const st=HS();if(st.drawer){if(st.drawer!==drawerId){drawerId=st.drawer;rDrawer()}}else if(drawerId)hideDrawer();
+  if(getRoute()==='manage'&&route==='manage'){const ns=st.sel||null;if(ns!==sel){sel=ns;renderEditor();rMList();scrollTo(0,0)}}});
+function rDrawer(){const c=S.clients.get(drawerId),d=$('#drawer');if(!c){hideDrawer();return}const R=c.reps||{};let steps='';
   if(isVer(c)){const s=vStage(c),ci=callInfo(c),li=(n,title,body)=>`<li class="${n===s?'cur':''}"><i class="sn ${n<s?'ok':n===s?'cur':''}">${n<s?'✓':n}</i><div><b>${title}</b>${body}</div></li>`;
     steps=`<div class="sec"><h4>Verified steps</h4><ol class="sl">${li(1,'Initial report',`<small>${c.initialShared?'Sent to client'+(c.initialDate?' · '+esc(fmtD(c.initialDate)):''):'Not sent yet'}</small>${lnk(c.initialLink,'Open initial report')}`)}${li(2,'Final report',`<small>${c.finalArrived?'Arrived '+esc(fmtD(c.finalArrivedDate)):'Not arrived yet'}${c.finalExpected?' · team promised '+esc(fmtD(c.finalExpected)):''}${c.finalBy?' ('+esc(c.finalBy)+')':''}</small>${c.finalNote?`<small>${esc(c.finalNote)}</small>`:''}${lnk(c.finalLink,'Open final report')}`)}${li(3,'Client call and meeting',`<small>${ci.n} call${ci.n===1?'':'s'} since final report${ci.np?', '+ci.np+' not picked':''}</small><small>${esc(lastCall(ci))}</small>${ci.last&&ci.last.note?`<small>“${esc(ci.last.note)}”</small>`:''}<small>${c.meetStatus==='scheduled'?'Meeting booked: '+esc(meetWhen(c)):'No meeting booked'}</small><div class="row" style="margin-top:6px">${meetBtns(c)}</div>`)}${li(4,'Meeting done',`<small>${c.reportMeeting?'Held '+esc(fmtD(c.lastMeet)):'Not yet'}</small>${c.meetNext?`<small><b>Next step:</b> ${esc(c.meetNext)}</small>`:''}<div class="row" style="margin-top:6px">${mailBtn(c)}</div>`)}</ol></div>`;
     if(RN.some(n=>R[n]&&(R[n].due||R[n].done||R[n].teamLink)))steps+=`<div class="sec"><h4>Reports 1–6</h4><ol class="sl">${RN.map(n=>{const r=R[n]||{};return `<li><i class="sn ${r.done?'ok':''}">${n}</i><div><small>${r.done?'Shared '+esc(fmtD(r.sharedDate)):r.due?'Due '+dueTxt(r.due):'No date'}${r.teamLink?' · team uploaded':''}</small>${lnk(r.teamLink,'Open report')}</div></li>`}).join('')}</ol></div>`;
@@ -504,7 +511,7 @@ const H={
   details(f,c){const d={name:val(f,'name'),clientNo:val(f,'clientNo').replace(/^#/,''),phone:val(f,'phone'),phone2:val(f,'phone2'),email:val(f,'email'),callTime:val(f,'callTime'),type:val(f,'type'),acct:val(f,'acct'),gmb:chk(f,'gmb'),website:chk(f,'website'),addrNeeded:chk(f,'addrNeeded')||!!val(f,'homeAddress'),homeAddress:val(f,'homeAddress'),officeNeeded:chk(f,'officeNeeded')||!!val(f,'officeAddress'),officeAddress:val(f,'officeAddress')};if(!d.name){toast('Enter a name');return}
     if(d.type==='verified'&&c.type!=='verified')d.verifyStage='done';
     if(c.id){edit(c,d,null,'Details saved');return}
-    if(!d.clientNo)d.clientNo=String(Math.max(0,...clients().map(x=>parseInt(x.clientNo)||0))+1);const id=uid();sel=id;run(()=>put('clients',id,{...d,status:'new',attempts:0,lastCall:0,nextFollow:'',verifyTries:0,notes:'',created:Date.now()}),'Client added')},
+    if(!d.clientNo)d.clientNo=String(Math.max(0,...clients().map(x=>parseInt(x.clientNo)||0))+1);const id=uid();sel=id;try{history.replaceState({sel:id},'')}catch(e){}run(()=>put('clients',id,{...d,status:'new',attempts:0,lastCall:0,nextFollow:'',verifyTries:0,notes:'',created:Date.now()}),'Client added')},
   proj(f){const cid=f.dataset.c,pid=f.dataset.p,d={title:val(f,'title'),status:val(f,'status'),startDate:val(f,'start'),dueDate:val(f,'due'),url:val(f,'url'),notes:val(f,'notes')};if(!d.title)return;if(bad(d.url))return;const old=S.projects.get(pid);
     if(old){if(d.status==='delivered'&&old.status!=='delivered'){d.deliveredDate=today();d.rounds=(old.rounds||0)+1}run(async()=>{await patch('projects',pid,d);if(d.status!==old.status)await ev(cid,{kind:'project',text:`Website “${d.title}”: ${PS[d.status][0]}`})},'Project saved')}
     else run(async()=>{await put('projects',uid(),{...d,clientId:cid,rounds:0,deliveredDate:'',created:Date.now()});if(!S.clients.get(cid)?.website)await patch('clients',cid,{website:true});await ev(cid,{kind:'project',text:`Website project “${d.title}” added`})},'Project added')},
@@ -523,14 +530,14 @@ document.addEventListener('click',e=>{if(e.target.closest('a'))return;const t=e.
   if(t.classList.contains('dz')&&!d.sure){d.sure=1;d.old=t.textContent;t.textContent='Tap again to delete';setTimeout(()=>{if(t.isConnected&&d.sure){delete d.sure;t.textContent=d.old}},3000);return}
   if(d.closeDrawer!==undefined){closeDrawer();return}
   if(d.open!==undefined){if(d.open)openDrawer(d.open);return}
-  if(d.go){sel=d.go;closeDrawer();if(route==='manage'){renderEditor();rMList()}else location.hash='manage';return}
+  if(d.go){const g=d.go;if(route==='manage'){if(HS().drawer)history.replaceState({sel:HS().sel},'');hideDrawer();setSel(g);renderEditor();rMList()}else{hideDrawer();goSel=g;location.hash='manage'}return}
   if(d.more){showAll[d.more]=!showAll[d.more];render();return}
   if(d.vf){vf=d.vf;render();return}
-  if(d.sel){sel=d.sel;renderEditor();rMList();$('#medit').scrollIntoView({block:'start'});return}
-  if(t.id==='madd'){sel='new';renderEditor();rMList();return}
-  if(d.back!==undefined){sel=null;renderEditor();rMList();return}
+  if(d.sel){setSel(d.sel);renderEditor();rMList();$('#medit').scrollIntoView({block:'start'});return}
+  if(t.id==='madd'){setSel('new');renderEditor();rMList();return}
+  if(d.back!==undefined){backSel();return}
   const a=d.act;if(!a)return;
-  if(a==='delclient'){const id=d.c;sel=null;run(async()=>{for(const x of [...S.calls.values()].filter(x=>x.clientId===id))await del('calls',x.id);for(const p of projOf(id)){for(const x of [...S.changes.values()].filter(x=>x.projectId===p.id))await del('changes',x.id);await del('projects',p.id)}await del('clients',id)},'Client deleted');return}
+  if(a==='delclient'){const id=d.c;sel=null;try{if(HS().sel)history.replaceState({},'')}catch(e){}run(async()=>{for(const x of [...S.calls.values()].filter(x=>x.clientId===id))await del('calls',x.id);for(const p of projOf(id)){for(const x of [...S.changes.values()].filter(x=>x.projectId===p.id))await del('changes',x.id);await del('projects',p.id)}await del('clients',id)},'Client deleted');return}
   if(a==='delproj'){const id=d.p;run(async()=>{for(const x of [...S.changes.values()].filter(x=>x.projectId===id))await del('changes',x.id);await del('projects',id)},'Project deleted');return}
   if(a==='chdone'||a==='chundo'){const x=S.changes.get(d.x);if(x)run(async()=>{await patch('changes',x.id,{done:a==='chdone',doneAt:a==='chdone'?Date.now():0});if(a==='chdone')await ev(x.clientId,{kind:'project',text:'Change done: '+x.text})},a==='chdone'?'Change marked done':'Change reopened');return}
   if(a==='chdel'){run(()=>del('changes',d.x),'Change deleted');return}
@@ -554,7 +561,7 @@ document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='fcc'){fcClient=t.value;buildFc();return}if(t.name==='fct'){fcType=t.value;buildFc();return}
   const f=t.closest('form[data-f="daily"]');if(f&&(t.name==='date'||t.name==='member')){const k=dkey(val(f,'date'),val(f,'member'));if(S.daily.has(k)&&k!==f.dataset.id){buildDaily(f.parentElement,S.daily.get(k));toast('Loaded the saved update for this person and date')}}});
 $('#ov').addEventListener('click',closeDrawer);
-window.addEventListener('hashchange',()=>{route=getRoute();layout();render();scrollTo(0,0)});
+window.addEventListener('hashchange',()=>{route=getRoute();if(route==='manage'){if(goSel){sel=goSel;goSel=null;try{history.replaceState({sel},'')}catch(e){}}else sel=HS().sel||null}layout();render();scrollTo(0,0)});
 
 function copyCsv(daily){const q=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};let rows;
   if(daily)rows=[['Date','Team member'].concat(DN.map(x=>x[1]),['Work done','Clients','Blockers','Plan for tomorrow'])].concat([...S.daily.values()].sort((a,b)=>b.date.localeCompare(a.date)).map(x=>[x.date,x.member].concat(DN.map(([k])=>x[k]||0),[x.work,(x.clientIds||[]).map(id=>S.clients.get(id)?.name).filter(Boolean).join('; '),x.blockers,x.plan])));
