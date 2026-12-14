@@ -14,6 +14,8 @@ create table if not exists public.docs (
 alter table public.docs replica identity full;
 
 -- Only signed-in team members can read or change data.
+grant select, insert, update, delete on table public.docs to authenticated;
+revoke all on table public.docs from anon;
 alter table public.docs enable row level security;
 
 drop policy if exists "team read"   on public.docs;
