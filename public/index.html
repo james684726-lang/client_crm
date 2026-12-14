@@ -600,7 +600,7 @@ function autoMatch(att,text){const tag=/Client desk ID:\s*([A-Za-z0-9_-]+)/.exec
 async function applyEv(id,x){const c=S.clients.get(x.clientId);if(!c)return;if(c.calEventId===id&&c.meetStart===x.start&&(c.meetEnd||'')===(x.end||''))return;
   const s=new Date(x.start),e=x.end?new Date(x.end):null;if(isNaN(s)||s<new Date(Date.now()-86400000))return;const dur=e?Math.round((e-s)/60000):0;
   const u={meetStatus:'scheduled',meetDate:iso(s),meetTime:pad(s.getHours())+':'+pad(s.getMinutes()),meetDur:dur,meetStart:x.start,meetEnd:x.end||'',meetLink:x.meet||'',calEventId:id,calHtml:x.html||''};
-  await patch('clients',c.id,u);await ev(c.id,{kind:'meeting',status:'scheduled',date:u.meetDate,time:u.meetTime,note:`Booked on Google Calendar · ${dur} min${x.summary?' · '+x.summary:''}`})}
+  await patch('clients',c.id,u)}
 async function syncCal(manual){if(syncing)return;if(!mcpNs){setSync('Calendar sync needs the Google Calendar connector. Open this page in Claude with Google Calendar connected.');if(manual)toast('Google Calendar is not connected here');return}
   if(!db&&mode!=='local'){if(manual)toast('Still loading. Try again in a moment.');return}
   syncing=true;setSync('Reading Google Calendar…');
