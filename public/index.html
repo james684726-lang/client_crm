@@ -342,13 +342,13 @@ async function run(fn,msg){try{await fn();edUntil=Date.now()+2500;toast(msg);if(
 const edit=(c,u,evs,msg)=>run(async()=>{await patch('clients',c.id,u);for(const e of [].concat(evs||[]))await ev(c.id,e)},msg);
 
 /* ---------- routing & layout ---------- */
-const VIEWS=['today','verified','unverified','meetings','websites','daily'],MAN=['manage','manage-meet','manage-daily','manage-team'],FORMS=['form-daily','form-client'];
+const VIEWS=['today','verified','unverified','meetings','websites','daily','leonotes'],MAN=['manage','manage-meet','manage-daily','manage-team'],FORMS=['form-daily','form-client'];
 function getRoute(){let h=location.hash.slice(1);if(h==='web')h='websites';if(h==='all')h='verified';return [...VIEWS,...MAN,...FORMS].includes(h)?h:'today'}
 function layout(){const r=route,isF=FORMS.includes(r),isM=MAN.includes(r);
   $('#h1').textContent=isF?(r==='form-daily'?'Daily update':'Client update'):isM?'Manage':'Client desk';
   $('#sub').textContent=isF?'Fill in the form and tap Save.':isM?'Add, change and delete here. The dashboard only shows.':'View only. To add or change anything, open Manage.';
   $('#hacts').innerHTML=(isF?'':isM?'<a class="btn" href="#today">← Dashboard</a>':'<a class="btn pri" href="#manage">Manage and update</a>')+(isF?'':'<button class="btn" id="rmbtn" data-act="remind">Meeting reminders</button>')+(SBMODE?'<button class="btn" data-act="signout">Sign out</button>':'');
-  const T=isF?[]:isM?[['manage','Clients'],['manage-meet','Calendar meetings'],['manage-daily','Daily updates'],['manage-team','Team, form links, import']]:[['today','Today'],['verified','Verified'],['unverified','Unverified'],['meetings','Meetings'],['websites','Websites'],['daily','Team daily']];
+  const T=isF?[]:isM?[['manage','Clients'],['manage-meet','Calendar meetings'],['manage-daily','Daily updates'],['manage-team','Team, form links, import']]:[['today','Today'],['verified','Verified'],['unverified','Unverified'],['meetings','Meetings'],['websites','Websites'],['daily','Team daily'],['leonotes','Leo Notes']];
   $('#tabs').innerHTML=T.map(([k,l])=>`<a href="#${k}" class="${k===r?'on':''}" data-t="${k}">${l}<span></span></a>`).join('');$('#tabs').hidden=isF;
   const M=$('#main');vf=r==='websites'?'open':(r==='meetings'||r==='manage-meet')?'up':'all';
   if(r==='today')M.innerHTML='<div class="hero" id="hero"></div><div class="groups" id="groups"></div>';
@@ -359,6 +359,7 @@ function layout(){const r=route,isF=FORMS.includes(r),isM=MAN.includes(r);
   else if(r==='manage-daily')M.innerHTML='<div class="mg2"><section class="card2"><h3 class="h3" id="mdt" style="margin-top:4px">Add a daily update</h3><div id="mdform"></div></section><section><h3 class="h3" style="margin-top:4px">Saved updates</h3><div id="mdlist"></div></section></div>';
   else if(r==='meetings'||r==='manage-meet')M.innerHTML=`<div class="card2" style="margin-bottom:12px"><div class="row" style="justify-content:space-between"><div><b>Discovery meeting calendar</b><p class="hint" id="syncst" style="margin:2px 0 0"></p></div><div class="row" id="bookrow"></div></div></div><div class="chips" id="chips"></div><div id="mlist2"></div>`;
   else if(r==='manage-team')M.innerHTML=teamPage();
+  else if(r==='leonotes')M.innerHTML=`<section class="card2"><div class="row" style="justify-content:space-between;align-items:baseline"><h3 class="h3" style="margin:2px 0">Leo Notes</h3><span class="hint" id="lnst"></span></div><textarea id="lntext" rows="22" style="width:100%;font-size:16px;line-height:1.55;min-height:60vh" placeholder="Write your notes here. They save automatically."></textarea><div class="fa"><button class="pri" id="lnsave">Save notes</button></div></section>`;
   else M.innerHTML='<div class="formpage card2" id="fp"></div>';
   if(r==='daily')$('#drg').value=dRange;
   if(r==='manage'){$('#mg').classList.toggle('sel',!!sel);renderEditor()}
@@ -638,8 +639,15 @@ $('#file').addEventListener('change',async e=>{const f=e.target.files[0];e.targe
 function tabCounts(){const set=(k,v)=>{const e=$(`#tabs a[data-t="${k}"] span`);if(e)e.textContent=v};const all=clients(),T=team(),t=today();
   if(VIEWS.includes(route)){set('today',groups().filter(g=>g.hot).reduce((s,g)=>s+g.items.length,0)||'');set('verified',all.filter(isVer).length);set('unverified',all.filter(isUnv).length);set('websites',[...S.projects.values()].filter(p=>p.status!=='done').length);set('meetings',[...S.calevents.values()].filter(x=>new Date(x.end||x.start)>=new Date()).length||'');set('daily',T.filter(m=>[...S.daily.values()].some(x=>x.date===t&&x.member===m)).length+'/'+T.length)}
   else if(MAN.includes(route)){set('manage',all.length);set('manage-meet',[...S.calevents.values()].filter(x=>!x.clientId&&new Date(x.end||x.start)>=new Date()).length||'');set('manage-daily',S.daily.size)}}
+let lnDirty=false,lnTimer=null;
+function rLeo(){const t=$('#lntext'),st=$('#lnst');if(!t)return;const d=S.settings.get('leonotes')||{};if(!lnDirty&&document.activeElement!==t&&t.value!==(d.text||''))t.value=d.text||'';if(st&&!lnDirty)st.textContent=d.at?'Last saved '+fmtT(d.at):''}
+async function saveLeo(){const t=$('#lntext');if(!t)return;clearTimeout(lnTimer);const text=t.value;try{await put('settings','leonotes',{text,at:Date.now()});lnDirty=false;const st=$('#lnst');if(st)st.textContent='Saved '+fmtT(Date.now())}catch(e){toast('Could not save. Try again.')}}
+document.addEventListener('input',e=>{if(e.target.id==='lntext'){lnDirty=true;const st=$('#lnst');if(st)st.textContent='Saving…';clearTimeout(lnTimer);lnTimer=setTimeout(saveLeo,1200)}});
+document.addEventListener('click',e=>{if(e.target.id==='lnsave'){saveLeo();toast('Notes saved')}});
+document.addEventListener('focusout',e=>{if(e.target.id==='lntext'&&lnDirty)saveLeo()});
+window.addEventListener('beforeunload',()=>{if(lnDirty)saveLeo()});
 function render(){note();tabCounts();if(rmOpen&&S.clients.has(rmOpen)){const id=rmOpen;rmOpen=null;setTimeout(()=>openDrawer(id),50)}setTimeout(checkReminders,100);const r=route;
-  if(r==='today')rToday();else if(r==='verified'||r==='unverified')rClients();else if(r==='websites')rWeb();else if(r==='daily')rDaily();else if(r==='meetings'||r==='manage-meet')rMeet();
+  if(r==='today')rToday();else if(r==='verified'||r==='unverified')rClients();else if(r==='websites')rWeb();else if(r==='daily')rDaily();else if(r==='leonotes')rLeo();else if(r==='meetings'||r==='manage-meet')rMeet();
   else if(r==='manage'){rMList();if(Date.now()<edUntil||($('#medit')&&$('#medit').dataset.for!==String(sel??'')&&sel!=='new'))renderEditor();else rLive()}
   else if(r==='manage-daily')rMDaily();else if(r==='form-client')refreshFcClients();else if(r==='form-daily')refreshDailyClients();
   if(drawerId)rDrawer()}
