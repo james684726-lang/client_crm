@@ -46,7 +46,7 @@ h1{font-size:clamp(22px,3vw,30px);line-height:1.1;margin:0;font-weight:800;lette
 #note:empty{display:none}
 </style>
 <header>
-  <div class="wrap top"><div><h1 id="h1">Client desk</h1><p class="sub" id="sub"></p></div><div id="hacts"></div></div>
+  <div class="wrap top"><div><h1 id="h1">Leo Client desk</h1><p class="sub" id="sub"></p></div><div id="hacts"></div></div>
   <nav class="wrap tabs" id="tabs" aria-label="Sections"></nav>
 </header>
 <div class="wrap"><div id="note">Loading clients…</div></div>
@@ -346,7 +346,7 @@ const edit=(c,u,evs,msg)=>run(async()=>{await patch('clients',c.id,u);for(const 
 const VIEWS=['today','verified','unverified','meetings','websites','daily','leonotes'],MAN=['manage','manage-meet','manage-daily','manage-team'],FORMS=['form-daily','form-client'];
 function getRoute(){let h=location.hash.slice(1);if(h==='web')h='websites';if(h==='all')h='verified';return [...VIEWS,...MAN,...FORMS].includes(h)?h:'today'}
 function layout(){const r=route,isF=FORMS.includes(r),isM=MAN.includes(r);
-  $('#h1').textContent=isF?(r==='form-daily'?'Daily update':'Client update'):isM?'Manage':'Client desk';
+  $('#h1').textContent=isF?(r==='form-daily'?'Daily update':'Client update'):isM?'Manage':'Leo Client desk';
   $('#sub').textContent=isF?'Fill in the form and tap Save.':isM?'Add, change and delete here. The dashboard only shows.':'View only. To add or change anything, open Manage.';
   $('#hacts').innerHTML=(isF?'':isM?'<a class="btn" href="#today">← Dashboard</a>':'<a class="btn pri" href="#manage">Manage and update</a>')+(isF?'':'<button class="btn" id="rmbtn" data-act="remind">Meeting reminders</button>')+(SBMODE?'<button class="btn" data-act="signout">Sign out</button>':'');
   const T=isF?[]:isM?[['manage','Clients'],['manage-meet','Calendar meetings'],['manage-daily','Daily updates'],['manage-team','Team, form links, import']]:[['today','Today'],['verified','Verified'],['unverified','Unverified'],['meetings','Meetings'],['websites','Websites'],['daily','Team daily'],['leonotes','Leo Notes']];
